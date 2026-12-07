@@ -4,6 +4,7 @@ import {
   type GameToHostMessages,
   type HostToGameMessages,
   type InitPayload,
+  type OverPayload,
 } from "@arcade/bridge";
 import { DEFAULT_INPUT_MAP } from "@arcade/input";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -26,6 +27,7 @@ export interface GameFrameProps {
   loadTimeoutMs?: number;
   heartbeatTimeoutMs?: number;
   onReady?: (capabilities: Capabilities) => void;
+  onOver?: (result: OverPayload) => void;
   onExit?: () => void;
 }
 
@@ -49,6 +51,7 @@ export function GameFrame({
   loadTimeoutMs = 10_000,
   heartbeatTimeoutMs = 10_000,
   onReady,
+  onOver,
   onExit,
 }: GameFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -60,10 +63,10 @@ export function GameFrame({
   const [reloadKey, setReloadKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const callbacks = useRef({ onReady, onExit });
+  const callbacks = useRef({ onReady, onOver, onExit });
   useEffect(() => {
-    callbacks.current = { onReady, onExit };
-  }, [onReady, onExit]);
+    callbacks.current = { onReady, onOver, onExit };
+  }, [onReady, onOver, onExit]);
 
   const config: WatchdogConfig = useMemo(
     () => ({ loadTimeoutMs, heartbeatTimeoutMs }),
@@ -143,7 +146,10 @@ export function GameFrame({
       }),
       bridge.on("game:init:ack", () => setProgress(1)),
       bridge.on("game:start", () => setLastScore(null)),
-      bridge.on("game:over", (payload) => setLastScore(payload.score)),
+      bridge.on("game:over", (payload) => {
+        setLastScore(payload.score);
+        callbacks.current.onOver?.(payload);
+      }),
       bridge.on("game:score", (_payload, envelope) => {
         bridge.respond(envelope, "host:score:ok", {});
       }),

@@ -1,0 +1,52 @@
+import type { InputMode } from "@arcade/shared";
+
+const demoGameUrl = import.meta.env.VITE_DEMO_GAME_URL ?? "http://localhost:5174";
+
+export interface GameControl {
+  action: string;
+  keys: string;
+}
+
+export interface GameMeta {
+  slug: string;
+  title: string;
+  description: string;
+  tags: string[];
+  inputModes: InputMode[];
+  players: number;
+  duration: string;
+  accent: string;
+  url: string;
+  controls: GameControl[];
+}
+
+export const INPUT_MODE_LABEL: Record<InputMode, string> = {
+  keyboard: "键盘",
+  mouse: "鼠标",
+  touch: "触屏",
+  gamepad: "手柄",
+};
+
+export const GAMES: GameMeta[] = [
+  {
+    slug: "neon-dodge",
+    title: "NEON DODGE",
+    description:
+      "在霓虹网格里闪避红块、收集金币。速度会越来越快，活下来就是胜利。",
+    tags: ["街机", "反应", "单人"],
+    inputModes: ["keyboard", "gamepad"],
+    players: 1,
+    duration: "1–3 分钟",
+    accent: "#5eead4",
+    url: demoGameUrl,
+    controls: [
+      { action: "移动", keys: "WASD / 方向键 / 左摇杆" },
+      { action: "重新开始", keys: "R" },
+      { action: "暂停心跳（调试）", keys: "游戏内按钮" },
+    ],
+  },
+];
+
+export function findGame(slug: string): GameMeta | undefined {
+  return GAMES.find((game) => game.slug === slug);
+}

@@ -1,72 +1,70 @@
-import { DEFAULT_INPUT_MAP } from "@arcade/input";
-import { ACTIONS, PROTOCOL_VERSION } from "@arcade/shared";
-import { useState } from "react";
+import { findGame } from "./games";
+import { GameDetail } from "./pages/GameDetail";
+import { Lobby } from "./pages/Lobby";
+import { Play } from "./pages/Play";
+import { useRoute } from "./routing";
 
-import { GameFrame } from "./components/GameFrame";
-
-const mappedActionCount = Object.keys(DEFAULT_INPUT_MAP.actions).length;
-const demoGameUrl = import.meta.env.VITE_DEMO_GAME_URL ?? "http://localhost:5174";
+function Footer() {
+  return (
+    <footer className="footer">
+      <code>npm run dev:game</code> 启动样板游戏 · <code>npm run check</code> 验证全链路
+    </footer>
+  );
+}
 
 export function App() {
-  const [playing, setPlaying] = useState(false);
+  const [route, navigate] = useRoute();
+
+  if (route.name === "lobby") {
+    return (
+      <main className="shell">
+        <Lobby onOpen={(slug) => navigate({ name: "detail", slug })} />
+        <Footer />
+      </main>
+    );
+  }
+
+  const game = findGame(route.slug);
+
+  if (game === undefined) {
+    return (
+      <main className="shell">
+        <section className="detail">
+          <h1>没有找到这款游戏</h1>
+          <p className="lede">链接可能已失效，回到游戏库看看其他机台。</p>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => navigate({ name: "lobby" })}
+          >
+            返回游戏库
+          </button>
+        </section>
+        <Footer />
+      </main>
+    );
+  }
+
+  if (route.name === "detail") {
+    return (
+      <main className="shell">
+        <GameDetail
+          game={game}
+          onPlay={() => navigate({ name: "play", slug: game.slug })}
+          onBack={() => navigate({ name: "lobby" })}
+        />
+        <Footer />
+      </main>
+    );
+  }
 
   return (
     <main className="shell">
-      <header className="hero">
-        <p className="kicker">Web Arcade</p>
-        <h1>游戏厅 · 骨架已就绪</h1>
-        <p className="lede">
-          M0-1 ~ M0-3：monorepo、协议库与游戏容器已跑通。下一步实现确定性样板游戏。
-        </p>
-      </header>
-
-      <section className="grid" aria-label="项目状态">
-        <article className="card">
-          <span className="card-label">协议版本</span>
-          <strong className="card-value">v{PROTOCOL_VERSION}</strong>
-          <span className="card-hint">game-integration-spec.md</span>
-        </article>
-        <article className="card">
-          <span className="card-label">标准动作</span>
-          <strong className="card-value">{ACTIONS.length}</strong>
-          <span className="card-hint">键鼠 / 触屏 / 手柄共用</span>
-        </article>
-        <article className="card">
-          <span className="card-label">默认键位映射</span>
-          <strong className="card-value">{mappedActionCount}</strong>
-          <span className="card-hint">可在玩家侧覆盖</span>
-        </article>
-      </section>
-
-      <section className="playground">
-        <div className="playground__head">
-          <div>
-            <h2>样板游戏</h2>
-            <p>容器：沙箱 iframe、握手、自动聚焦、看门狗、全屏、重试。</p>
-          </div>
-          {!playing && (
-            <button type="button" className="primary" onClick={() => setPlaying(true)}>
-              启动样板游戏
-            </button>
-          )}
-        </div>
-
-        {playing ? (
-          <GameFrame
-            src={demoGameUrl}
-            title="Demo Game"
-            onExit={() => setPlaying(false)}
-          />
-        ) : (
-          <p className="hint">
-            先运行 <code>npm run dev:game</code>，再点击启动。
-          </p>
-        )}
-      </section>
-
-      <footer className="footer">
-        <code>npm run dev:game</code> 启动样板游戏 · <code>npm run check</code> 验证全链路
-      </footer>
+      <Play
+        game={game}
+        onBack={() => navigate({ name: "detail", slug: game.slug })}
+      />
+      <Footer />
     </main>
   );
 }

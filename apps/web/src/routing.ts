@@ -1,0 +1,47 @@
+import { useCallback, useEffect, useState } from "react";
+
+export type Route =
+  | { name: "lobby" }
+  | { name: "detail"; slug: string }
+  | { name: "play"; slug: string };
+
+/** 解析 `#/games/:slug`、`#/play/:slug`，其余一律回到大厅。 */
+export function parseRoute(hash: string): Route {
+  const path = hash.replace(/^#/, "").replace(/^\/+/, "");
+  const parts = path.split("/").filter((part) => part.length > 0);
+
+  if (parts[0] === "games" && parts[1] !== undefined) {
+    return { name: "detail", slug: parts[1] };
+  }
+  if (parts[0] === "play" && parts[1] !== undefined) {
+    return { name: "play", slug: parts[1] };
+  }
+  return { name: "lobby" };
+}
+
+export function routeToHash(route: Route): string {
+  switch (route.name) {
+    case "detail":
+      return `#/games/${route.slug}`;
+    case "play":
+      return `#/play/${route.slug}`;
+    case "lobby":
+      return "#/";
+  }
+}
+
+export function useRoute(): [Route, (route: Route) => void] {
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+
+  useEffect(() => {
+    const onChange = (): void => setRoute(parseRoute(window.location.hash));
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+
+  const navigate = useCallback((next: Route) => {
+    window.location.hash = routeToHash(next);
+  }, []);
+
+  return [route, navigate];
+}
