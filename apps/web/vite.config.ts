@@ -8,6 +8,7 @@ export default defineConfig({
     manifest: true,
   },
   server: {
+    host: true,
     port: 5173,
   },
 });

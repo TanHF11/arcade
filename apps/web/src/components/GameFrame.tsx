@@ -21,6 +21,11 @@ import {
 } from "../lib/watchdog";
 import { analytics } from "../lib/analytics";
 import { createRun, submitScore, type RunTicket } from "../lib/leaderboard";
+import {
+  enterFullscreenWithOrientation,
+  exitFullscreenAndUnlock,
+  type GameOrientation,
+} from "../lib/orientation";
 import { createSaveStore } from "../lib/saveStore";
 
 export interface GameFrameProps {
@@ -29,6 +34,8 @@ export interface GameFrameProps {
   /** 游戏入口地址（同源或独立子域）。 */
   src: string;
   title: string;
+  /** 游戏画面方向，全屏时尝试锁定。 */
+  orientation?: GameOrientation;
   loadTimeoutMs?: number;
   heartbeatTimeoutMs?: number;
   onReady?: (capabilities: Capabilities) => void;
@@ -55,6 +62,7 @@ export function GameFrame({
   gameId,
   src,
   title,
+  orientation = "landscape",
   loadTimeoutMs = 10_000,
   heartbeatTimeoutMs = 10_000,
   onReady,
@@ -110,14 +118,12 @@ export function GameFrame({
       return;
     }
 
-    const request =
-      document.fullscreenElement === container
-        ? document.exitFullscreen()
-        : container.requestFullscreen();
-
-    // 无论成功与否，都把焦点交还给 iframe，否则全屏后键盘事件会留在按钮上。
-    void request.then(focusGame, focusGame);
-  }, [focusGame]);
+    if (document.fullscreenElement === container) {
+      void exitFullscreenAndUnlock().finally(focusGame);
+    } else {
+      void enterFullscreenWithOrientation(orientation, container).finally(focusGame);
+    }
+  }, [focusGame, orientation]);
 
   // 在 iframe 开始加载前启动 Bridge，避免错过 game:ready。
   useLayoutEffect(() => {
@@ -302,7 +308,7 @@ export function GameFrame({
   return (
     <div
       ref={containerRef}
-      className={`game-frame game-frame--${state.status}`}
+      className={`game-frame game-frame--${state.status} game-frame--${orientation}`}
       data-status={state.status}
     >
       <header className="game-frame__bar">
@@ -323,6 +329,10 @@ export function GameFrame({
           </button>
         </div>
       </header>
+
+      {orientation === "landscape" && (
+        <p className="game-frame__rotate">建议横屏游玩 · 点「全屏」自动锁定方向</p>
+      )}
 
       <div className="game-frame__stage" onClick={focusGame}>
         <iframe

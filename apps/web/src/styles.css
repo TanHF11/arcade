@@ -170,6 +170,21 @@ button:hover {
   background: #121924;
 }
 
+.game-frame__rotate {
+  display: none;
+  margin: 0;
+  padding: 8px 14px;
+  background: #2a2415;
+  color: #facc15;
+  font-size: 12px;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  .game-frame--landscape .game-frame__rotate {
+    display: block;
+  }
+}
+
 .game-frame__title {
   font-weight: 600;
 }

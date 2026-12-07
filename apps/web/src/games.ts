@@ -12,7 +12,13 @@ function resolveGameUrl(slug: string, devPort: number): string {
   if (normalizedBase !== null) {
     return `${normalizedBase}games/${slug}/`;
   }
-  return import.meta.env.DEV ? `http://localhost:${devPort}` : `/games/${slug}/`;
+  if (!import.meta.env.DEV) {
+    return `/games/${slug}/`;
+  }
+  // 手机通过局域网 IP 访问时，localhost 会指向手机自身，必须用当前 hostname。
+  const host =
+    typeof window === "undefined" ? "localhost" : window.location.hostname;
+  return `http://${host}:${devPort}`;
 }
 
 export interface GameControl {
@@ -28,6 +34,8 @@ export interface GameMeta {
   inputModes: InputMode[];
   players: number;
   duration: string;
+  /** 画面方向；进入游戏时会尝试全屏并锁定该方向。 */
+  orientation: "landscape" | "portrait";
   accent: string;
   url: string;
   controls: GameControl[];
@@ -50,6 +58,7 @@ export const GAMES: GameMeta[] = [
     inputModes: ["keyboard", "gamepad", "touch"],
     players: 1,
     duration: "1–3 分钟",
+    orientation: "landscape",
     accent: "#5eead4",
     url: resolveGameUrl("neon-dodge", 5174),
     controls: [
@@ -66,6 +75,7 @@ export const GAMES: GameMeta[] = [
     inputModes: ["keyboard", "gamepad", "touch"],
     players: 1,
     duration: "1–2 分钟",
+    orientation: "landscape",
     accent: "#a78bfa",
     url: resolveGameUrl("paddle-duel", 5175),
     controls: [

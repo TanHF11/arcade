@@ -1,5 +1,6 @@
 import { Leaderboard } from "../components/Leaderboard";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
+import { enterFullscreenWithOrientation, prefersCoarsePointer } from "../lib/orientation";
 
 export interface GameDetailProps {
   game: GameMeta;
@@ -8,6 +9,14 @@ export interface GameDetailProps {
 }
 
 export function GameDetail({ game, onPlay, onBack }: GameDetailProps) {
+  const start = (): void => {
+    // 在用户手势内请求全屏并锁定方向；不支持时由容器给出横屏提示。
+    if (prefersCoarsePointer()) {
+      void enterFullscreenWithOrientation(game.orientation);
+    }
+    onPlay();
+  };
+
   return (
     <section className="detail">
       <button type="button" className="ghost" onClick={onBack}>
@@ -47,6 +56,10 @@ export function GameDetail({ game, onPlay, onBack }: GameDetailProps) {
           <dt>输入</dt>
           <dd>{game.inputModes.map((mode) => INPUT_MODE_LABEL[mode]).join(" / ")}</dd>
         </div>
+        <div>
+          <dt>画面</dt>
+          <dd>{game.orientation === "landscape" ? "横屏" : "竖屏"}</dd>
+        </div>
       </dl>
 
       <h2>操作</h2>
@@ -61,7 +74,7 @@ export function GameDetail({ game, onPlay, onBack }: GameDetailProps) {
 
       <Leaderboard gameId={game.slug} inputModes={game.inputModes} />
 
-      <button type="button" className="primary primary--lg" onClick={onPlay}>
+      <button type="button" className="primary primary--lg" onClick={start}>
         开始游戏
       </button>
     </section>

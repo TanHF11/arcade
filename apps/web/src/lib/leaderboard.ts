@@ -26,10 +26,11 @@ export type SubmitResult =
   | { ok: false; reason: string };
 
 const configured = import.meta.env.VITE_LEADERBOARD_API;
-const base = (configured ?? (import.meta.env.DEV ? "http://localhost:8787" : "")).replace(
-  /\/$/,
-  "",
-);
+const devOrigin =
+  typeof window === "undefined" ? "localhost" : window.location.hostname;
+const base = (
+  configured ?? (import.meta.env.DEV ? `http://${devOrigin}:8787` : "")
+).replace(/\/$/, "");
 
 /** 未配置后端时，排行榜与远端校验自动降级为本地模式。 */
 export const leaderboardEnabled = base.length > 0;

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { GameFrame } from "../components/GameFrame";
 import { Leaderboard } from "../components/Leaderboard";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
+import { exitFullscreenAndUnlock } from "../lib/orientation";
 import { analytics } from "../lib/analytics";
 
 export interface PlayProps {
@@ -25,10 +26,15 @@ export function Play({ game, onBack }: PlayProps) {
     setPlayKey((key) => key + 1);
   };
 
+  const exit = (): void => {
+    void exitFullscreenAndUnlock();
+    onBack();
+  };
+
   return (
     <section className="play">
       <div className="play__head">
-        <button type="button" className="ghost" onClick={onBack}>
+        <button type="button" className="ghost" onClick={exit}>
           ← 返回详情
         </button>
         <h1>{game.title}</h1>
@@ -39,7 +45,8 @@ export function Play({ game, onBack }: PlayProps) {
         gameId={game.slug}
         src={game.url}
         title={game.title}
-        onExit={onBack}
+        orientation={game.orientation}
+        onExit={exit}
         onOver={setResult}
       />
 
@@ -58,7 +65,7 @@ export function Play({ game, onBack }: PlayProps) {
             <button type="button" className="primary" onClick={replay}>
               再来一局
             </button>
-            <button type="button" onClick={onBack}>
+            <button type="button" onClick={exit}>
               返回详情
             </button>
           </div>

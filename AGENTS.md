@@ -50,7 +50,7 @@ packages/
 
 ```bash
 npm install          # 安装依赖
-npm run dev          # 主站开发服务器
+npm run dev          # 主站开发服务器（已开放局域网，便于手机调试）
 npm run dev:api      # 排行榜 API（:8787）
 npm run dev:game     # NEON DODGE（:5174）
 npm run dev:paddle   # PADDLE DUEL（:5175）
