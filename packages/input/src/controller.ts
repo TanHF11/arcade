@@ -4,6 +4,8 @@ import { readGamepadState } from "./gamepad";
 import { resolveAction, type InputMap } from "./map";
 import { ActionTracker } from "./tracker";
 
+export type InputSource = "keyboard" | "touch" | "gamepad";
+
 export interface InputOptions {
   /** 动作映射，通常来自主站下发的 `host:init`。 */
   map: InputMap;
@@ -17,6 +19,8 @@ export interface InputOptions {
 
 export interface InputController {
   readonly tracker: ActionTracker;
+  /** 最近一次产生输入的来源，用于排行榜标记输入方式。 */
+  readonly lastSource: InputSource | null;
   start(): void;
   stop(): void;
   /** 每帧调用，刷新手柄状态。 */
@@ -38,6 +42,7 @@ export function createInput(options: InputOptions): InputController {
   const activePointers = new Map<number, ActionName>();
 
   let started = false;
+  let lastSource: InputSource | null = null;
 
   const syncKeyboard = (): void => {
     tracker.setSource("keyboard", keyboardCounts.keys());
@@ -59,6 +64,7 @@ export function createInput(options: InputOptions): InputController {
 
     keyboardCodes.set(event.code, action);
     keyboardCounts.set(action, (keyboardCounts.get(action) ?? 0) + 1);
+    lastSource = "keyboard";
     syncKeyboard();
     event.preventDefault();
   };
@@ -112,6 +118,7 @@ export function createInput(options: InputOptions): InputController {
     hit.element.setPointerCapture?.(event.pointerId);
     activePointers.set(event.pointerId, hit.action);
     touchCounts.set(hit.action, (touchCounts.get(hit.action) ?? 0) + 1);
+    lastSource = "touch";
     syncTouch();
     event.preventDefault();
   };
@@ -134,6 +141,10 @@ export function createInput(options: InputOptions): InputController {
 
   return {
     tracker,
+
+    get lastSource(): InputSource | null {
+      return lastSource;
+    },
 
     start(): void {
       if (started) {
@@ -174,6 +185,7 @@ export function createInput(options: InputOptions): InputController {
       keyboardCounts.clear();
       touchCounts.clear();
       activePointers.clear();
+      lastSource = null;
       tracker.clearAll();
     },
 
@@ -190,6 +202,9 @@ export function createInput(options: InputOptions): InputController {
       }
 
       const state = readGamepadState(gamepad, map);
+      if (state.actions.size > 0 || state.axis.x !== 0 || state.axis.y !== 0) {
+        lastSource = "gamepad";
+      }
       tracker.setSource("gamepad", state.actions);
       tracker.setAxis(state.axis.x, state.axis.y);
     },

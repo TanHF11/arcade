@@ -10,6 +10,17 @@
       <p class="kicker">Game Demo</p>
       <h1>NEON DODGE</h1>
       <canvas id="game" width="960" height="540"></canvas>
+
+      <div class="touch-controls" id="touch-controls" aria-label="触屏控制">
+        <div class="touch-dpad">
+          <button type="button" class="touch-btn touch-btn--up" data-action="up" aria-label="上">▲</button>
+          <button type="button" class="touch-btn touch-btn--left" data-action="left" aria-label="左">◀</button>
+          <button type="button" class="touch-btn touch-btn--down" data-action="down" aria-label="下">▼</button>
+          <button type="button" class="touch-btn touch-btn--right" data-action="right" aria-label="右">▶</button>
+        </div>
+        <button type="button" class="touch-btn touch-btn--restart" data-action="restart" aria-label="重新开始">R</button>
+      </div>
+
       <p id="status">加载中…</p>
       <p id="input-state">输入：无</p>
       <button id="toggle-heartbeat" type="button" hidden>暂停心跳</button>

@@ -60,6 +60,7 @@ npm run dev:paddle # PADDLE DUEL http://localhost:5175
 - **输入**：按 `W/A/S/D`、`空格`、`K`，下方「输入」行会实时显示当前动作；接上手柄后可直接识别。
 - **看门狗**：在 demo 页面点「暂停心跳」，约 10 秒后主站显示「游戏无响应」，可重试或退出。
 - **排行榜**：先启动 `dev:api`；每局开始会向 API 领取一次性运行券，结束后提交分数，详情页与结算页可查看分输入方式榜单。API 未启动时自动降级为本地模式。
+- **触屏**：移动端或触屏设备会显示屏幕方向键与 `R` 键，可直接游玩；排行榜会按「触屏」分榜。
 - **存档**：最佳分数写入 `localStorage`（键 `arcade.save:neon-dodge:default`），刷新或重开后仍在。
 - **埋点**：开发环境在控制台输出 `[analytics]` 事件（`library_view` / `game_click` / `game_open` / `game_start` / `game_over` / `game_save` / `game_replay` 等）。
 - 注意：直接停掉 `dev:game` **不会**让已加载的游戏卡死，页面里的心跳仍会继续发；要验证看门狗请用「暂停心跳」。

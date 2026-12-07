@@ -43,10 +43,56 @@ h1 {
   border: 1px solid #2a3546;
   border-radius: 12px;
   background: #000;
+  touch-action: none;
 }
 
 #status {
   color: #8b98a9;
+}
+
+.touch-controls {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: min(960px, 92vw);
+    margin: 0 auto 20px;
+  }
+}
+
+.touch-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.touch-btn {
+  width: 56px;
+  height: 56px;
+  border: 1px solid #2a3546;
+  border-radius: 14px;
+  background: rgba(29, 38, 52, 0.92);
+  color: #e6edf3;
+  font-size: 20px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-btn:active {
+  border-color: #5eead4;
+  background: #12302c;
+}
+
+.touch-btn--restart {
+  width: auto;
+  min-width: 72px;
+  padding: 0 20px;
 }
 
 #input-state {

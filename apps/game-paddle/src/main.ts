@@ -16,6 +16,7 @@ import "./styles.css";
 
 const statusElement = document.querySelector<HTMLParagraphElement>("#status");
 const inputElement = document.querySelector<HTMLParagraphElement>("#input-state");
+const touchControls = document.getElementById("touch-controls");
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 const context = canvas?.getContext("2d") ?? null;
 
@@ -71,8 +72,7 @@ if (hostOrigin === null) {
   }
 
   function detectInputMode(): InputMode {
-    const pads = navigator.getGamepads();
-    return pads.some((pad) => pad !== null && pad.connected) ? "gamepad" : "keyboard";
+    return inputController?.lastSource ?? "keyboard";
   }
 
   function updateInputLabel(held: ReadonlySet<ActionName>): void {
@@ -242,7 +242,7 @@ if (hostOrigin === null) {
       gameId: "paddle-duel",
       version: "0.1.0",
       engine: "custom",
-      inputModes: ["keyboard", "gamepad"],
+      inputModes: ["keyboard", "gamepad", "touch"],
       players: 1,
       supportsPause: true,
       supportsSave: true,
@@ -262,7 +262,7 @@ if (hostOrigin === null) {
       lastInputLabel = "";
 
       inputController?.stop();
-      inputController = createInput({ map: init.inputMap });
+      inputController = createInput({ map: init.inputMap, touchRoot: touchControls });
       inputController.start();
 
       setStatus(`已初始化 · run ${runId.slice(0, 8)} · seed ${seed} · 心跳中`);

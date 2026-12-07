@@ -47,14 +47,14 @@ export const GAMES: GameMeta[] = [
     description:
       "在霓虹网格里闪避红块、收集金币。速度会越来越快，活下来就是胜利。",
     tags: ["街机", "反应", "单人"],
-    inputModes: ["keyboard", "gamepad"],
+    inputModes: ["keyboard", "gamepad", "touch"],
     players: 1,
     duration: "1–3 分钟",
     accent: "#5eead4",
     url: resolveGameUrl("neon-dodge", 5174),
     controls: [
-      { action: "移动", keys: "WASD / 方向键 / 左摇杆" },
-      { action: "重新开始", keys: "R" },
+      { action: "移动", keys: "WASD / 方向键 / 左摇杆 / 屏幕方向键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
     ],
   },
   {
@@ -63,14 +63,14 @@ export const GAMES: GameMeta[] = [
     description:
       "经典 1v1 乒乓，对阵会预判的 AI。先拿 5 分获胜，每击中一次球都会加分。",
     tags: ["体育", "反应", "单人"],
-    inputModes: ["keyboard", "gamepad"],
+    inputModes: ["keyboard", "gamepad", "touch"],
     players: 1,
     duration: "1–2 分钟",
     accent: "#a78bfa",
     url: resolveGameUrl("paddle-duel", 5175),
     controls: [
-      { action: "移动球拍", keys: "W / S、↑ / ↓、左摇杆" },
-      { action: "重新开始", keys: "R" },
+      { action: "移动球拍", keys: "W / S、↑ / ↓、左摇杆 / 屏幕按钮" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
     ],
   },
 ];
