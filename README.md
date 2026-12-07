@@ -27,6 +27,7 @@ npm run smoke      # 只跑 Bridge 契约冒烟
 npm run lint       # ESLint
 npm run typecheck  # 全仓类型检查
 npm run build      # 构建所有 app
+npm run size       # 检查体积预算
 ```
 
 ## 构建与部署

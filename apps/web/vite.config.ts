@@ -4,6 +4,9 @@ import { defineConfig } from "vite";
 export default defineConfig({
   base: process.env.VITE_WEB_BASE ?? "/",
   plugins: [react()],
+  build: {
+    manifest: true,
+  },
   server: {
     port: 5173,
   },

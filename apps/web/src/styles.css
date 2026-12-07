@@ -148,6 +148,12 @@ button:hover {
   font-size: 13px;
 }
 
+.loading {
+  padding: 60px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
 .game-frame {
   overflow: hidden;
   border: 1px solid var(--border);

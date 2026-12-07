@@ -57,6 +57,7 @@ npm run smoke        # 只跑 Bridge 契约冒烟
 npm run lint         # eslint
 npm run typecheck    # 所有 workspace 的 tsc 检查
 npm run build        # 构建所有 app
+npm run size         # 检查体积预算（CI 门禁）
 npm run build:site   # 组装可部署静态站点到 dist-site/
 npm run serve:site   # 本地预览 dist-site/（http://localhost:4173）
 npm run check        # lint + typecheck + test + build（提交前必须通过）
@@ -107,7 +108,7 @@ npm run check        # lint + typecheck + test + build（提交前必须通过�
 
 - [x] **M1-1 游戏库增强**：搜索、标签筛选、网格/列表切换、空状态、全局错误监控
 - [x] **M1-2 游戏运行时抽包 + 第二款游戏**：`@arcade/game-runtime`、PADDLE DUEL、多游戏构建
-- [ ] M1-3 资源懒加载 + 性能预算
+- [x] **M1-3 资源懒加载 + 性能预算**：路由级 code splitting、`npm run size` 体积门禁
 - [ ] M1-4 基础排行榜（后端）
 
 详见 `游戏厅实现清单.md`。

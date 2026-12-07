@@ -58,6 +58,19 @@ dist-site/
 
 这是 `game-integration-spec.md` §12 的安全前提，不要跳过。
 
+## 性能预算
+
+`npm run size` 在构建后检查体积，CI 与部署都会执行：
+
+| 项 | 预算 |
+|---|---|
+| 主站初始加载（entry + 静态 import，gzip） | ≤ 120 KB |
+| 主站全部 JS/CSS（gzip） | ≤ 250 KB |
+| 单款游戏 JS/CSS（gzip） | ≤ 60 KB |
+| 单文件原始大小 | ≤ 500 KB |
+
+当前实测：主站初始约 49 KB，两款游戏各约 7 KB。超预算会让 `npm run check` 失败。
+
 ## 其他静态托管
 
 产物是纯静态站点，可直接部署到 Vercel / Netlify / Cloudflare Pages：

@@ -36,6 +36,9 @@ jobs:
         env:
           SITE_BASE: /arcade/
 
+      - name: Size budget
+        run: npm run size
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-site
