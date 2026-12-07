@@ -19,8 +19,12 @@ import {
   type WatchdogConfig,
   type WatchdogState,
 } from "../lib/watchdog";
+import { analytics } from "../lib/analytics";
+import { createSaveStore } from "../lib/saveStore";
 
 export interface GameFrameProps {
+  /** 游戏唯一标识，用于存档命名空间。 */
+  gameId: string;
   /** 游戏入口地址（同源或独立子域）。 */
   src: string;
   title: string;
@@ -46,6 +50,7 @@ const STATUS_LABEL: Record<FrameStatus, string> = {
  * 这样模块脚本、指针锁等能力才能正常工作。若游戏与主站同源，必须移除该项。
  */
 export function GameFrame({
+  gameId,
   src,
   title,
   loadTimeoutMs = 10_000,
@@ -72,6 +77,8 @@ export function GameFrame({
     () => ({ loadTimeoutMs, heartbeatTimeoutMs }),
     [loadTimeoutMs, heartbeatTimeoutMs],
   );
+
+  const saveStore = useMemo(() => createSaveStore(), []);
 
   const gameUrl = useMemo(() => {
     const url = new URL(src, window.location.href);
@@ -126,6 +133,10 @@ export function GameFrame({
         }
         handshaken = true;
         setState((prev) => markReady(prev, Date.now()));
+        analytics.track("game_ready", {
+          gameId,
+          deterministic: capabilities.deterministic,
+        });
         callbacks.current.onReady?.(capabilities);
 
         const payload: InitPayload = {
@@ -135,7 +146,7 @@ export function GameFrame({
           seed: Math.floor(Math.random() * 0xffffffff),
           player: { id: "guest", nickname: "游客", isGuest: true },
           inputMap: DEFAULT_INPUT_MAP,
-          save: null,
+          save: saveStore.load(gameId, "default"),
           config: {
             locale: navigator.language,
             reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -145,28 +156,60 @@ export function GameFrame({
         bridge.send("host:init", payload);
       }),
       bridge.on("game:init:ack", () => setProgress(1)),
-      bridge.on("game:start", () => setLastScore(null)),
+      bridge.on("game:start", () => {
+        setLastScore(null);
+        analytics.track("game_start", { gameId });
+      }),
       bridge.on("game:over", (payload) => {
         setLastScore(payload.score);
+        analytics.track("game_over", {
+          gameId,
+          score: payload.score,
+          durationMs: payload.durationMs,
+          inputMode: payload.inputMode,
+        });
         callbacks.current.onOver?.(payload);
       }),
       bridge.on("game:score", (_payload, envelope) => {
         bridge.respond(envelope, "host:score:ok", {});
       }),
       bridge.on("game:save", (payload, envelope) => {
-        bridge.respond(envelope, "host:save:ok", {
+        const result = saveStore.save(
+          gameId,
+          payload.slot,
+          payload.schemaVersion,
+          payload.data,
+        );
+        analytics.track("game_save", {
+          gameId,
           slot: payload.slot,
-          updatedAt: Date.now(),
+          ok: result.ok,
         });
+
+        if (result.ok) {
+          bridge.respond(envelope, "host:save:ok", {
+            slot: result.save.slot,
+            updatedAt: result.save.updatedAt,
+          });
+        } else {
+          bridge.respond(envelope, "host:save:error", {
+            code: result.error,
+            message: "存档写入失败",
+          });
+        }
       }),
       bridge.on("game:heartbeat", () =>
         setState((prev) => markHeartbeat(prev, Date.now())),
       ),
       bridge.on("game:progress", (payload) => setProgress(payload.percent)),
-      bridge.on("game:error", (payload) =>
-        setState((prev) => failWatchdog(prev, `${payload.code}: ${payload.message}`)),
-      ),
-      bridge.on("game:exit", () => callbacks.current.onExit?.()),
+      bridge.on("game:error", (payload) => {
+        analytics.track("game_error", { gameId, code: payload.code });
+        setState((prev) => failWatchdog(prev, `${payload.code}: ${payload.message}`));
+      }),
+      bridge.on("game:exit", () => {
+        analytics.track("game_exit", { gameId });
+        callbacks.current.onExit?.();
+      }),
     ];
 
     return () => {
@@ -175,7 +218,7 @@ export function GameFrame({
       }
       bridge.stop();
     };
-  }, [gameOrigin, reloadKey]);
+  }, [gameId, gameOrigin, reloadKey]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {

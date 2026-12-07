@@ -38,6 +38,8 @@ npm run dev:game   # 样板游戏 http://localhost:5174
 - **玩法**：样板游戏 `NEON DODGE` —— `WASD/方向键` 移动，躲红块、吃金币；撞到红块结束，按 `R` 重开。得分显示在容器顶栏。
 - **输入**：按 `W/A/S/D`、`空格`、`K`，下方「输入」行会实时显示当前动作；接上手柄后可直接识别。
 - **看门狗**：在 demo 页面点「暂停心跳」，约 10 秒后主站显示「游戏无响应」，可重试或退出。
+- **存档**：最佳分数写入 `localStorage`（键 `arcade.save:neon-dodge:default`），刷新或重开后仍在。
+- **埋点**：开发环境在控制台输出 `[analytics]` 事件（`library_view` / `game_click` / `game_open` / `game_start` / `game_over` / `game_save` / `game_replay` 等）。
 - 注意：直接停掉 `dev:game` **不会**让已加载的游戏卡死，页面里的心跳仍会继续发；要验证看门狗请用「暂停心跳」。
 
 ## 目录

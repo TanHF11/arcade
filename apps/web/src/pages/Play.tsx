@@ -1,8 +1,9 @@
 import type { OverPayload } from "@arcade/bridge";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { GameFrame } from "../components/GameFrame";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
+import { analytics } from "../lib/analytics";
 
 export interface PlayProps {
   game: GameMeta;
@@ -13,7 +14,12 @@ export function Play({ game, onBack }: PlayProps) {
   const [result, setResult] = useState<OverPayload | null>(null);
   const [playKey, setPlayKey] = useState(0);
 
+  useEffect(() => {
+    analytics.track("game_open", { gameId: game.slug });
+  }, [game.slug]);
+
   const replay = (): void => {
+    analytics.track("game_replay", { gameId: game.slug });
     setResult(null);
     setPlayKey((key) => key + 1);
   };
@@ -29,6 +35,7 @@ export function Play({ game, onBack }: PlayProps) {
 
       <GameFrame
         key={playKey}
+        gameId={game.slug}
         src={game.url}
         title={game.title}
         onExit={onBack}

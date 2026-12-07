@@ -1,10 +1,22 @@
+import { useEffect } from "react";
+
 import { GAMES, INPUT_MODE_LABEL } from "../games";
+import { analytics } from "../lib/analytics";
 
 export interface LobbyProps {
   onOpen: (slug: string) => void;
 }
 
 export function Lobby({ onOpen }: LobbyProps) {
+  useEffect(() => {
+    analytics.track("library_view");
+  }, []);
+
+  const open = (slug: string): void => {
+    analytics.track("game_click", { gameId: slug });
+    onOpen(slug);
+  };
+
   return (
     <section className="lobby">
       <header className="hero">
@@ -48,7 +60,7 @@ export function Lobby({ onOpen }: LobbyProps) {
                 <button
                   type="button"
                   className="primary"
-                  onClick={() => onOpen(game.slug)}
+                  onClick={() => open(game.slug)}
                 >
                   查看
                 </button>
