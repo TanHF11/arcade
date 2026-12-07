@@ -105,12 +105,14 @@ export function GameFrame({
       return;
     }
 
-    if (document.fullscreenElement === container) {
-      void document.exitFullscreen();
-    } else {
-      void container.requestFullscreen();
-    }
-  }, []);
+    const request =
+      document.fullscreenElement === container
+        ? document.exitFullscreen()
+        : container.requestFullscreen();
+
+    // 无论成功与否，都把焦点交还给 iframe，否则全屏后键盘事件会留在按钮上。
+    void request.then(focusGame, focusGame);
+  }, [focusGame]);
 
   // 在 iframe 开始加载前启动 Bridge，避免错过 game:ready。
   useLayoutEffect(() => {
@@ -231,6 +233,10 @@ export function GameFrame({
   useEffect(() => {
     const onChange = () => {
       setIsFullscreen(document.fullscreenElement === containerRef.current);
+      // 全屏切换（包括按 Esc 退出）后，焦点可能落在按钮或文档上，重新聚焦游戏。
+      window.requestAnimationFrame(() => {
+        iframeRef.current?.contentWindow?.focus();
+      });
     };
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
