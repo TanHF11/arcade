@@ -3,6 +3,9 @@ dist/
 dist-site/
 coverage/
 apps/api/data/
+*.db
+*.db-shm
+*.db-wal
 .vite/
 *.local
 *.log

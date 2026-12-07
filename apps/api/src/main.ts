@@ -1,5 +1,6 @@
 import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { openDatabase } from "./db.js";
 import { RateLimiter } from "./rateLimit.js";
@@ -7,7 +8,8 @@ import { createApiServer } from "./server.js";
 import { LeaderboardService } from "./service.js";
 
 const port = Number(process.env.PORT ?? 8787);
-const dbPath = process.env.DB_PATH ?? "apps/api/data/arcade.db";
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const dbPath = process.env.DB_PATH ?? resolve(packageRoot, "data", "arcade.db");
 const allowedOrigins = (
   process.env.CORS_ORIGINS ??
   "http://localhost:5173,http://127.0.0.1:5173"
