@@ -9,6 +9,8 @@
 
 ## 快速开始
 
+> 需要 Node 24+（排行榜 API 使用内置 `node:sqlite`）。
+
 ```bash
 npm install
 npm run dev        # 主站 http://localhost:5173

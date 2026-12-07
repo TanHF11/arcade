@@ -22,7 +22,7 @@
 - **前端**：React 18 + Vite 5
 - **测试**：Vitest
 - **Lint**：ESLint 9 flat config + typescript-eslint
-- **包管理**：npm（Node ≥ 20）
+- **包管理**：npm（Node ≥ 24；API 使用内置 `node:sqlite`）
 
 新增运行时依赖必须先说明理由并获确认；能用现有依赖实现就不要加包。
 
