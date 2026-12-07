@@ -71,6 +71,38 @@ dist-site/
 
 当前实测：主站初始约 49 KB，两款游戏各约 7 KB。超预算会让 `npm run check` 失败。
 
+## 排行榜 API
+
+排行榜是独立的 Node 服务（`apps/api`），不会随静态站点部署；未配置时前端自动降级为本地模式。
+
+本地启动：
+
+```bash
+npm run dev:api
+```
+
+生产构建前端时指定 API 地址：
+
+```bash
+# PowerShell
+$env:VITE_LEADERBOARD_API="https://api.example.com"; npm run build:site
+```
+
+```bash
+# bash
+VITE_LEADERBOARD_API=https://api.example.com npm run build:site
+```
+
+部署 API：
+
+- 构建：`npm run build -w @arcade/api`
+- 启动：`node apps/api/dist/main.js`
+- 环境变量：
+  - `PORT`（默认 8787）
+  - `DB_PATH`（SQLite 文件路径，默认 `apps/api/data/arcade.db`）
+  - `CORS_ORIGINS`（逗号分隔，必须包含站点 origin，如 `https://tanhf11.github.io`）
+- 选型建议：Fly.io / Render / Railway + 持久卷；SQLite 单实例足够 M1。需要横向扩展时再换 Postgres。
+
 ## 其他静态托管
 
 产物是纯静态站点，可直接部署到 Vercel / Netlify / Cloudflare Pages：

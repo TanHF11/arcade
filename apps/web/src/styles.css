@@ -514,6 +514,70 @@ button:hover {
   margin-left: auto;
 }
 
+.leaderboard {
+  margin: 24px 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.leaderboard__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.leaderboard__head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.leaderboard__hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.leaderboard__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leaderboard__list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #0f141c;
+  font-size: 14px;
+}
+
+.leaderboard__rank {
+  width: 36px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard__score {
+  flex: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard__date {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .library-toolbar {
   display: flex;
   flex-wrap: wrap;

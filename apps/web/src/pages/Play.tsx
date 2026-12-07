@@ -2,6 +2,7 @@ import type { OverPayload } from "@arcade/bridge";
 import { useEffect, useState } from "react";
 
 import { GameFrame } from "../components/GameFrame";
+import { Leaderboard } from "../components/Leaderboard";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
 import { analytics } from "../lib/analytics";
 
@@ -62,6 +63,14 @@ export function Play({ game, onBack }: PlayProps) {
             </button>
           </div>
         </div>
+      )}
+
+      {result !== null && (
+        <Leaderboard
+          gameId={game.slug}
+          inputModes={game.inputModes}
+          refreshKey={result.score}
+        />
       )}
     </section>
   );

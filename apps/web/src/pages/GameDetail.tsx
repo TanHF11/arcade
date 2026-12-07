@@ -1,3 +1,4 @@
+import { Leaderboard } from "../components/Leaderboard";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
 
 export interface GameDetailProps {
@@ -57,6 +58,8 @@ export function GameDetail({ game, onPlay, onBack }: GameDetailProps) {
           </li>
         ))}
       </ul>
+
+      <Leaderboard gameId={game.slug} inputModes={game.inputModes} />
 
       <button type="button" className="primary primary--lg" onClick={onPlay}>
         开始游戏

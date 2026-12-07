@@ -1,0 +1,200 @@
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import type { Server } from "node:http";
+
+import type { RateLimiter } from "./rateLimit.js";
+import { isInputMode, type LeaderboardService } from "./service.js";
+
+export interface ApiServerOptions {
+  service: LeaderboardService;
+  allowedOrigins: readonly string[];
+  rateLimiter?: RateLimiter;
+}
+
+const MAX_BODY_BYTES = 16 * 1024;
+const GAME_ID_PATTERN = /^[a-z0-9-]{1,64}$/;
+
+function sendJson(response: ServerResponse, status: number, body: unknown): void {
+  const text = JSON.stringify(body);
+  response.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": Buffer.byteLength(text),
+  });
+  response.end(text);
+}
+
+function applyCors(
+  request: IncomingMessage,
+  response: ServerResponse,
+  allowedOrigins: readonly string[],
+): void {
+  const origin = request.headers.origin;
+  if (typeof origin === "string" && allowedOrigins.includes(origin)) {
+    response.setHeader("access-control-allow-origin", origin);
+    response.setHeader("vary", "origin");
+  }
+  response.setHeader("access-control-allow-methods", "GET,POST,OPTIONS");
+  response.setHeader("access-control-allow-headers", "content-type");
+}
+
+async function readJson(request: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+
+  for await (const chunk of request) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buffer.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      throw new Error("body too large");
+    }
+    chunks.push(buffer);
+  }
+
+  if (size === 0) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
+  } catch {
+    throw new Error("invalid JSON");
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+export function createApiServer(options: ApiServerOptions): Server {
+  return createServer((request, response) => {
+    void handle(request, response, options);
+  });
+}
+
+async function handle(
+  request: IncomingMessage,
+  response: ServerResponse,
+  options: ApiServerOptions,
+): Promise<void> {
+  applyCors(request, response, options.allowedOrigins);
+
+  if (request.method === "OPTIONS") {
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  const url = new URL(request.url ?? "/", "http://localhost");
+
+  try {
+    if (request.method === "GET" && url.pathname === "/health") {
+      sendJson(response, 200, { ok: true });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/runs") {
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+
+      const body = await readJson(request);
+      if (!isRecord(body) || typeof body.gameId !== "string") {
+        sendJson(response, 400, { ok: false, error: "gameId required" });
+        return;
+      }
+
+      const mode = body.mode === "daily" ? "daily" : "normal";
+      const ticket = options.service.createRun({ gameId: body.gameId, mode });
+      sendJson(response, 201, { ok: true, ...ticket });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/scores") {
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+
+      const body = await readJson(request);
+      if (!isRecord(body)) {
+        sendJson(response, 400, { ok: false, error: "invalid body" });
+        return;
+      }
+
+      const { runId, runToken, score, durationMs, inputMode } = body;
+      if (
+        typeof runId !== "string" ||
+        typeof runToken !== "string" ||
+        typeof score !== "number" ||
+        typeof durationMs !== "number" ||
+        !isInputMode(inputMode)
+      ) {
+        sendJson(response, 400, { ok: false, error: "invalid submission" });
+        return;
+      }
+
+      const result = options.service.submitScore({
+        runId,
+        runToken,
+        score,
+        durationMs,
+        inputMode,
+      });
+
+      sendJson(response, result.ok ? 200 : 409, result);
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname.startsWith("/leaderboards/")) {
+      const gameId = decodeURIComponent(url.pathname.slice("/leaderboards/".length));
+      if (!GAME_ID_PATTERN.test(gameId)) {
+        sendJson(response, 400, { ok: false, error: "invalid gameId" });
+        return;
+      }
+
+      const modeParam = url.searchParams.get("inputMode");
+      if (modeParam !== null && !isInputMode(modeParam)) {
+        sendJson(response, 400, { ok: false, error: "invalid inputMode" });
+        return;
+      }
+
+      const limitParam = url.searchParams.get("limit");
+      const limit = limitParam === null ? 10 : Number(limitParam);
+      if (!Number.isFinite(limit)) {
+        sendJson(response, 400, { ok: false, error: "invalid limit" });
+        return;
+      }
+
+      const entries = options.service.leaderboard({
+        gameId,
+        inputMode: modeParam ?? undefined,
+        limit,
+      });
+      sendJson(response, 200, { ok: true, gameId, inputMode: modeParam, entries });
+      return;
+    }
+
+    sendJson(response, 404, { ok: false, error: "not found" });
+  } catch (error) {
+    sendJson(response, 400, {
+      ok: false,
+      error: error instanceof Error ? error.message : "bad request",
+    });
+  }
+}
+
+function isRateLimited(
+  request: IncomingMessage,
+  response: ServerResponse,
+  options: ApiServerOptions,
+): boolean {
+  if (options.rateLimiter === undefined) {
+    return false;
+  }
+
+  const key = request.socket.remoteAddress ?? "unknown";
+  if (!options.rateLimiter.allow(key)) {
+    sendJson(response, 429, { ok: false, error: "rate limited" });
+    return true;
+  }
+
+  return false;
+}

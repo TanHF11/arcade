@@ -20,6 +20,7 @@ import {
   type WatchdogState,
 } from "../lib/watchdog";
 import { analytics } from "../lib/analytics";
+import { createRun, submitScore, type RunTicket } from "../lib/leaderboard";
 import { createSaveStore } from "../lib/saveStore";
 
 export interface GameFrameProps {
@@ -74,6 +75,8 @@ export function GameFrame({
     callbacks.current = { onReady, onOver, onExit };
   }, [onReady, onOver, onExit]);
 
+  const activeRunId = useRef<string | null>(null);
+
   const config: WatchdogConfig = useMemo(
     () => ({ loadTimeoutMs, heartbeatTimeoutMs }),
     [loadTimeoutMs, heartbeatTimeoutMs],
@@ -93,6 +96,7 @@ export function GameFrame({
     setState(createWatchdog(Date.now()));
     setProgress(null);
     setLastScore(null);
+    activeRunId.current = null;
     setReloadKey((key) => key + 1);
   }, []);
 
@@ -130,7 +134,7 @@ export function GameFrame({
     bridge.start();
 
     const unsubscribe = [
-      bridge.on("game:ready", (capabilities) => {
+      bridge.on("game:ready", async (capabilities) => {
         if (handshaken) {
           return;
         }
@@ -142,11 +146,20 @@ export function GameFrame({
         });
         callbacks.current.onReady?.(capabilities);
 
+        const fallbackSeed = Math.floor(Math.random() * 0xffffffff);
+        let ticket: RunTicket | null = null;
+        try {
+          ticket = await createRun(gameId, "normal");
+        } catch {
+          ticket = null;
+        }
+        activeRunId.current = ticket?.runId ?? null;
+
         const payload: InitPayload = {
-          runId: crypto.randomUUID(),
-          runToken: "dev-token",
+          runId: ticket?.runId ?? crypto.randomUUID(),
+          runToken: ticket?.runToken ?? "dev-token",
           mode: "normal",
-          seed: Math.floor(Math.random() * 0xffffffff),
+          seed: ticket?.seed ?? fallbackSeed,
           player: { id: "guest", nickname: "游客", isGuest: true },
           inputMap: DEFAULT_INPUT_MAP,
           save: saveStore.load(gameId, "default"),
@@ -156,7 +169,17 @@ export function GameFrame({
             volume: 0.8,
           },
         };
-        bridge.send("host:init", payload);
+
+        try {
+          bridge.send("host:init", payload);
+        } catch (error) {
+          setState((prev) =>
+            failWatchdog(
+              prev,
+              error instanceof Error ? error.message : "初始化失败",
+            ),
+          );
+        }
       }),
       bridge.on("game:init:ack", () => setProgress(1)),
       bridge.on("game:start", () => {
@@ -173,8 +196,39 @@ export function GameFrame({
         });
         callbacks.current.onOver?.(payload);
       }),
-      bridge.on("game:score", (_payload, envelope) => {
-        bridge.respond(envelope, "host:score:ok", {});
+      bridge.on("game:score", (payload, envelope) => {
+        void (async () => {
+          analytics.track("score_submit", {
+            gameId,
+            score: payload.score,
+            inputMode: payload.inputMode,
+          });
+
+          if (activeRunId.current !== null && activeRunId.current !== payload.runId) {
+            bridge.respond(envelope, "host:score:rejected", {
+              reason: "RUN_MISMATCH",
+            });
+            return;
+          }
+
+          const result = await submitScore({
+            runId: payload.runId,
+            runToken: payload.runToken,
+            score: payload.score,
+            durationMs: payload.durationMs,
+            inputMode: payload.inputMode,
+          });
+
+          if (result === null) {
+            bridge.respond(envelope, "host:score:ok", {});
+          } else if (result.ok) {
+            bridge.respond(envelope, "host:score:ok", { rank: result.rank });
+          } else {
+            bridge.respond(envelope, "host:score:rejected", {
+              reason: result.reason,
+            });
+          }
+        })().catch(() => undefined);
       }),
       bridge.on("game:save", (payload, envelope) => {
         const result = saveStore.save(
