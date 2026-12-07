@@ -37,3 +37,18 @@ h1 {
 #status {
   color: #8b98a9;
 }
+
+button {
+  margin-top: 20px;
+  padding: 8px 16px;
+  border: 1px solid #2a3546;
+  border-radius: 8px;
+  background: #1d2634;
+  color: #e6edf3;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #5eead4;
+}

@@ -9,6 +9,8 @@ import { PROTOCOL_VERSION } from "@arcade/shared";
 import "./styles.css";
 
 const statusElement = document.querySelector<HTMLParagraphElement>("#status");
+const toggleButton = document.querySelector<HTMLButtonElement>("#toggle-heartbeat");
+
 const params = new URLSearchParams(window.location.search);
 const hostOrigin = params.get("host");
 const embedded = hostOrigin !== null && window.parent !== window;
@@ -55,19 +57,54 @@ if (!embedded) {
   const readyRetry = window.setInterval(sendReady, 800);
 
   let heartbeat: number | undefined;
+  let initLabel = "";
+
+  function startHeartbeat(): void {
+    if (heartbeat !== undefined) {
+      return;
+    }
+    heartbeat = window.setInterval(() => bridge.send("game:heartbeat", {}), 2000);
+  }
+
+  function stopHeartbeat(): void {
+    if (heartbeat === undefined) {
+      return;
+    }
+    window.clearInterval(heartbeat);
+    heartbeat = undefined;
+  }
 
   bridge.on("host:init", (init) => {
     window.clearInterval(readyRetry);
-    setStatus(
-      `已初始化 · run ${init.runId.slice(0, 8)} · seed ${init.seed} · 心跳中`,
-    );
+    initLabel = `run ${init.runId.slice(0, 8)} · seed ${init.seed}`;
+    setStatus(`已初始化 · ${initLabel} · 心跳中`);
     bridge.send("game:init:ack", { ok: true });
 
-    if (heartbeat === undefined) {
-      heartbeat = window.setInterval(() => bridge.send("game:heartbeat", {}), 2000);
+    startHeartbeat();
+
+    if (toggleButton !== null) {
+      toggleButton.hidden = false;
+      toggleButton.textContent = "暂停心跳";
     }
   });
 
   bridge.on("host:pause", () => bridge.send("game:paused", { reason: "host" }));
   bridge.on("host:resume", () => bridge.send("game:resume", {}));
+
+  // 调试：暂停心跳，用于验证主站看门狗会在超时后判定「无响应」。
+  toggleButton?.addEventListener("click", () => {
+    if (heartbeat === undefined) {
+      startHeartbeat();
+      setStatus(`已初始化 · ${initLabel} · 心跳中`);
+      if (toggleButton !== null) {
+        toggleButton.textContent = "暂停心跳";
+      }
+    } else {
+      stopHeartbeat();
+      setStatus(`心跳已暂停 · ${initLabel} · 约 10 秒后主站应判定无响应`);
+      if (toggleButton !== null) {
+        toggleButton.textContent = "恢复心跳";
+      }
+    }
+  });
 }
