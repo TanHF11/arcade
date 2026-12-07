@@ -75,6 +75,9 @@ export function GameFrame({
   const [state, setState] = useState<WatchdogState>(() => createWatchdog(Date.now()));
   const [progress, setProgress] = useState<number | null>(null);
   const [lastScore, setLastScore] = useState<number | null>(null);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [messageCount, setMessageCount] = useState(0);
+  const [slow, setSlow] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -99,11 +102,18 @@ export function GameFrame({
   }, [src]);
 
   const gameOrigin = useMemo(() => new URL(gameUrl).origin, [gameUrl]);
+  const sameOrigin = useMemo(
+    () => gameOrigin === window.location.origin,
+    [gameOrigin],
+  );
 
   const retry = useCallback(() => {
     setState(createWatchdog(Date.now()));
     setProgress(null);
     setLastScore(null);
+    setIframeLoaded(false);
+    setMessageCount(0);
+    setSlow(false);
     activeRunId.current = null;
     setReloadKey((key) => key + 1);
   }, []);
@@ -128,12 +138,15 @@ export function GameFrame({
   // 在 iframe 开始加载前启动 Bridge，避免错过 game:ready。
   useLayoutEffect(() => {
     const bridge = createBridge<HostToGameMessages, GameToHostMessages>({
-      targetOrigin: gameOrigin,
-      allowedOrigins: [gameOrigin],
+      // 同源第一方游戏：sandbox 在少数浏览器可能让文档变为不透明源，
+      // 此时 origin 为 "null" 且只接受 targetOrigin "*"；来源仍由 source 校验。
+      targetOrigin: sameOrigin ? "*" : gameOrigin,
+      allowedOrigins: sameOrigin ? [gameOrigin, "null"] : [gameOrigin],
       getTarget: () => iframeRef.current?.contentWindow ?? null,
       getSelf: () => window,
       getExpectedSource: () => iframeRef.current?.contentWindow ?? null,
       onError: (error) => setState((prev) => failWatchdog(prev, error.message)),
+      onMessage: () => setMessageCount((count) => count + 1),
     });
 
     let handshaken = false;
@@ -281,7 +294,7 @@ export function GameFrame({
       }
       bridge.stop();
     };
-  }, [gameId, gameOrigin, reloadKey]);
+  }, [gameId, gameOrigin, sameOrigin, reloadKey]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -290,6 +303,16 @@ export function GameFrame({
 
     return () => window.clearInterval(timer);
   }, [config]);
+
+  useEffect(() => {
+    if (state.status !== "loading") {
+      setSlow(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => setSlow(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [state.status, reloadKey]);
 
   useEffect(() => {
     const onChange = () => {
@@ -345,7 +368,10 @@ export function GameFrame({
           allow="fullscreen; gamepad"
           allowFullScreen
           referrerPolicy="no-referrer"
-          onLoad={focusGame}
+          onLoad={() => {
+            setIframeLoaded(true);
+            focusGame();
+          }}
         />
 
         {showOverlay && (
@@ -357,11 +383,40 @@ export function GameFrame({
                 {progress !== null && (
                   <p className="game-frame__hint">{Math.round(progress * 100)}%</p>
                 )}
+                {slow && (
+                  <div className="game-frame__debug">
+                    <p>
+                      页面：{iframeLoaded ? "已加载" : "未加载"} · 收到消息：
+                      {messageCount}
+                    </p>
+                    <div className="game-frame__overlay-actions">
+                      <a
+                        className="game-frame__link"
+                        href={gameUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        直接打开游戏
+                      </a>
+                      <button type="button" onClick={retry}>
+                        重试
+                      </button>
+                    </div>
+                  </div>
+                )}
               </>
             ) : (
               <>
                 <p>{state.error ?? "游戏加载失败"}</p>
                 <div className="game-frame__overlay-actions">
+                  <a
+                    className="game-frame__link"
+                    href={gameUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    直接打开游戏
+                  </a>
                   <button type="button" onClick={retry}>
                     重试
                   </button>

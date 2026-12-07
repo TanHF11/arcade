@@ -271,6 +271,46 @@ button:hover {
   gap: 8px;
 }
 
+.game-frame__debug {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.game-frame__debug p {
+  margin: 0;
+}
+
+.game-frame__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.game-frame__link:hover {
+  border-color: var(--accent);
+}
+
+.error-detail {
+  overflow: auto;
+  max-height: 200px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0f141c;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
 .game-frame__spinner {
   width: 28px;
   height: 28px;

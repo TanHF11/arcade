@@ -16,6 +16,8 @@ export interface BridgeOptions {
   timeoutMs?: number;
   /** 消息处理异常回调。 */
   onError?: (error: Error, envelope?: Envelope) => void;
+  /** 每收到一条通过校验的消息时触发（用于诊断/埋点）。 */
+  onMessage?: (envelope: Envelope) => void;
 }
 
 interface PendingRequest {
@@ -176,6 +178,7 @@ export class Bridge<Out, In> {
     }
 
     const envelope = result.envelope;
+    this.options.onMessage?.(envelope);
 
     if (envelope.replyTo !== undefined) {
       const pending = this.pending.get(envelope.replyTo);

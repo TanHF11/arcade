@@ -1,16 +1,12 @@
 import { Suspense, lazy } from "react";
 
 import { findGame } from "./games";
+import { Lobby } from "./pages/Lobby";
+import { Play } from "./pages/Play";
 import { useRoute } from "./routing";
 
-const Lobby = lazy(() =>
-  import("./pages/Lobby").then((module) => ({ default: module.Lobby })),
-);
 const GameDetail = lazy(() =>
   import("./pages/GameDetail").then((module) => ({ default: module.GameDetail })),
-);
-const Play = lazy(() =>
-  import("./pages/Play").then((module) => ({ default: module.Play })),
 );
 
 function Footer() {
