@@ -2,7 +2,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
+import { analytics } from "./lib/analytics";
+import { installErrorTracking } from "./lib/errorTracking";
 import "./styles.css";
+
+installErrorTracking(window, (name, props) => analytics.track(name, props));
 
 const rootElement = document.getElementById("root");
 
