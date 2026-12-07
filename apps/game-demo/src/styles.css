@@ -38,6 +38,13 @@ h1 {
   color: #8b98a9;
 }
 
+#input-state {
+  margin: 8px 0 0;
+  color: #5eead4;
+  font-family: ui-monospace, "Cascadia Code", monospace;
+  font-size: 14px;
+}
+
 button {
   margin-top: 20px;
   padding: 8px 16px;

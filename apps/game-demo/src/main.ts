@@ -4,11 +4,13 @@ import {
   type GameToHostMessages,
   type HostToGameMessages,
 } from "@arcade/bridge";
+import { createInput, type InputController } from "@arcade/input";
 import { PROTOCOL_VERSION } from "@arcade/shared";
 
 import "./styles.css";
 
 const statusElement = document.querySelector<HTMLParagraphElement>("#status");
+const inputElement = document.querySelector<HTMLParagraphElement>("#input-state");
 const toggleButton = document.querySelector<HTMLButtonElement>("#toggle-heartbeat");
 
 const params = new URLSearchParams(window.location.search);
@@ -58,6 +60,8 @@ if (!embedded) {
 
   let heartbeat: number | undefined;
   let initLabel = "";
+  let inputController: InputController | undefined;
+  let loopStarted = false;
 
   function startHeartbeat(): void {
     if (heartbeat !== undefined) {
@@ -74,11 +78,40 @@ if (!embedded) {
     heartbeat = undefined;
   }
 
+  function startInputLoop(): void {
+    if (loopStarted) {
+      return;
+    }
+    loopStarted = true;
+
+    let lastHeld = "";
+    const tick = (): void => {
+      if (inputController !== undefined) {
+        inputController.poll();
+        const frame = inputController.tracker.consume();
+        const held = [...frame.held].sort().join(", ") || "无";
+        if (held !== lastHeld) {
+          lastHeld = held;
+          if (inputElement !== null) {
+            inputElement.textContent = `输入：${held}`;
+          }
+        }
+      }
+      window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  }
+
   bridge.on("host:init", (init) => {
     window.clearInterval(readyRetry);
     initLabel = `run ${init.runId.slice(0, 8)} · seed ${init.seed}`;
     setStatus(`已初始化 · ${initLabel} · 心跳中`);
     bridge.send("game:init:ack", { ok: true });
+
+    inputController?.stop();
+    inputController = createInput({ map: init.inputMap });
+    inputController.start();
+    startInputLoop();
 
     startHeartbeat();
 
