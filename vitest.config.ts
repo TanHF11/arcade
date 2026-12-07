@@ -6,6 +6,7 @@ export default defineConfig({
       "packages/**/src/**/*.test.ts",
       "apps/web/src/**/*.test.ts",
       "apps/game-demo/src/**/*.test.ts",
+      "apps/game-paddle/src/**/*.test.ts",
     ],
     environment: "node",
   },

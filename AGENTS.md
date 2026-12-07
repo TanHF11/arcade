@@ -31,12 +31,14 @@
 ```
 apps/
   web/            主站（大厅、游戏库、容器）
-  game-demo/      样板游戏（用于验证接入协议）
+  game-demo/      样板游戏 NEON DODGE
+  game-paddle/    第二款游戏 PADDLE DUEL
 packages/
   shared/         共享类型与常量（协议版本、动作集、输入方式）
   bridge/         postMessage 协议：信封、校验、消息类型
   input/          输入抽象：动作映射、键鼠/手柄/触屏 adapter
   game-kit/       确定性工具：固定步长、种子随机、回放录制、校验和
+  game-runtime/   游戏侧运行时：握手、心跳、暂停、结果上报
 ```
 
 - 内部包名统一 `@arcade/*`，包之间用 `"*"` 版本引用（npm workspaces 会链接本地）。
@@ -48,7 +50,8 @@ packages/
 ```bash
 npm install          # 安装依赖
 npm run dev          # 主站开发服务器
-npm run dev:game     # 样板游戏开发服务器
+npm run dev:game     # NEON DODGE（:5174）
+npm run dev:paddle   # PADDLE DUEL（:5175）
 npm run test         # 跑单测（vitest）
 npm run smoke        # 只跑 Bridge 契约冒烟
 npm run lint         # eslint
@@ -103,7 +106,7 @@ npm run check        # lint + typecheck + test + build（提交前必须通过�
 ### M1（进行中）
 
 - [x] **M1-1 游戏库增强**：搜索、标签筛选、网格/列表切换、空状态、全局错误监控
-- [ ] M1-2 游戏运行时抽包 + 第二款游戏
+- [x] **M1-2 游戏运行时抽包 + 第二款游戏**：`@arcade/game-runtime`、PADDLE DUEL、多游戏构建
 - [ ] M1-3 资源懒加载 + 性能预算
 - [ ] M1-4 基础排行榜（后端）
 

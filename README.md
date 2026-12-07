@@ -12,8 +12,11 @@
 ```bash
 npm install
 npm run dev        # 主站 http://localhost:5173
-npm run dev:game   # 样板游戏 http://localhost:5174
+npm run dev:game   # NEON DODGE http://localhost:5174
+npm run dev:paddle # PADDLE DUEL http://localhost:5175
 ```
+
+> 联调两款游戏时，需要分别在两个终端启动 `dev:game` 和 `dev:paddle`。
 
 ## 常用命令
 
@@ -41,7 +44,8 @@ npm run serve:site   # http://localhost:4173 预览
 
 ```bash
 npm run dev        # 主站 http://localhost:5173
-npm run dev:game   # 样板游戏 http://localhost:5174
+npm run dev:game   # NEON DODGE http://localhost:5174
+npm run dev:paddle # PADDLE DUEL http://localhost:5175
 ```
 
 打开主站，流程为：**游戏库 → 游戏详情 → 开始游戏 → 结算 → 再来一局 / 返回详情**。

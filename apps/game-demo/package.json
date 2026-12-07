@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@arcade/bridge": "*",
     "@arcade/game-kit": "*",
+    "@arcade/game-runtime": "*",
     "@arcade/input": "*",
     "@arcade/shared": "*"
   },

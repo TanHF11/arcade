@@ -5,8 +5,12 @@ import { join } from "node:path";
 const root = process.cwd();
 const rawBase = process.env.SITE_BASE ?? "/";
 const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
-const gamePath = `${base}games/neon-dodge/`;
 const outDir = join(root, "dist-site");
+
+const games = [
+  { workspace: "@arcade/game-demo", dir: "apps/game-demo", slug: "neon-dodge" },
+  { workspace: "@arcade/game-paddle", dir: "apps/game-paddle", slug: "paddle-duel" },
+];
 
 function runNpm(args, env) {
   execSync(`npm ${args.join(" ")}`, {
@@ -21,16 +25,18 @@ await mkdir(outDir, { recursive: true });
 
 runNpm(["run", "build", "-w", "@arcade/web"], {
   VITE_WEB_BASE: base,
-  VITE_DEMO_GAME_URL: gamePath,
-});
-
-runNpm(["run", "build", "-w", "@arcade/game-demo"], {
-  VITE_GAME_BASE: gamePath,
+  VITE_GAMES_BASE: base,
 });
 
 await cp(join(root, "apps/web/dist"), outDir, { recursive: true });
-await cp(join(root, "apps/game-demo/dist"), join(outDir, "games/neon-dodge"), {
-  recursive: true,
-});
+
+for (const game of games) {
+  runNpm(["run", "build", "-w", game.workspace], {
+    VITE_GAME_BASE: `${base}games/${game.slug}/`,
+  });
+  await cp(join(root, game.dir, "dist"), join(outDir, "games", game.slug), {
+    recursive: true,
+  });
+}
 
 console.log(`site built at ${outDir} (base ${base})`);

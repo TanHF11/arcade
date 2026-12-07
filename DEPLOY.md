@@ -26,7 +26,8 @@ SITE_BASE=/arcade/ npm run build:site
 dist-site/
   index.html            # 主站
   assets/...
-  games/neon-dodge/     # 样板游戏
+  games/neon-dodge/     # NEON DODGE
+  games/paddle-duel/    # PADDLE DUEL
 ```
 
 ## GitHub Actions

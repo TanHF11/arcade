@@ -13,6 +13,7 @@
   "scripts": {
     "dev": "npm run dev -w @arcade/web",
     "dev:game": "npm run dev -w @arcade/game-demo",
+    "dev:paddle": "npm run dev -w @arcade/game-paddle",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",

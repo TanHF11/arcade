@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_DEMO_GAME_URL?: string;
+  /** 生产构建时的游戏根路径，如 `/arcade/`。 */
+  readonly VITE_GAMES_BASE?: string;
 }
 
 interface ImportMeta {

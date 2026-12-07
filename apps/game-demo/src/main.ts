@@ -1,10 +1,5 @@
-import {
-  createBridge,
-  type Capabilities,
-  type GameToHostMessages,
-  type HostToGameMessages,
-} from "@arcade/bridge";
 import { advanceClock, FIXED_STEP_MS, InputRecorder } from "@arcade/game-kit";
+import { createGameRuntime, resolveHostOrigin } from "@arcade/game-runtime";
 import {
   createInput,
   type ActionFrame,
@@ -32,9 +27,7 @@ const EMPTY_FRAME: ActionFrame = {
   axis: { x: 0, y: 0 },
 };
 
-const params = new URLSearchParams(window.location.search);
-const hostOrigin = params.get("host");
-const embedded = hostOrigin !== null && window.parent !== window;
+const hostOrigin = resolveHostOrigin(window.location.search, window.parent !== window);
 
 function setStatus(text: string): void {
   if (statusElement !== null) {
@@ -42,7 +35,7 @@ function setStatus(text: string): void {
   }
 }
 
-if (!embedded) {
+if (hostOrigin === null) {
   setStatus(`协议 v${PROTOCOL_VERSION} · 独立模式（未嵌入主站）`);
   if (canvas !== null && context !== null) {
     context.fillStyle = "#0b0e14";
@@ -53,68 +46,19 @@ if (!embedded) {
     context.fillText("嵌入主站后开始游戏", canvas.width / 2, canvas.height / 2);
     context.textAlign = "start";
   }
-} else if (hostOrigin !== null) {
+} else {
   setStatus(`协议 v${PROTOCOL_VERSION} · 等待主站握手`);
 
-  const bridge = createBridge<GameToHostMessages, HostToGameMessages>({
-    targetOrigin: hostOrigin,
-    allowedOrigins: [hostOrigin],
-    getTarget: () => window.parent,
-    getSelf: () => window,
-    getExpectedSource: () => window.parent,
-  });
-
-  bridge.start();
-
-  const capabilities: Capabilities = {
-    gameId: "demo",
-    version: "0.1.0",
-    engine: "custom",
-    inputModes: ["keyboard", "gamepad"],
-    players: 1,
-    supportsPause: false,
-    supportsSave: true,
-    supportsReplay: false,
-    deterministic: true,
-    canvas: { width: 960, height: 540, aspect: "16:9" },
-  };
-
-  // 主站的 Bridge 可能比游戏晚一步就绪，收到 host:init 前持续重发。
-  const sendReady = (): void => {
-    bridge.send("game:ready", capabilities);
-  };
-  sendReady();
-  const readyRetry = window.setInterval(sendReady, 800);
-
-  let heartbeat: number | undefined;
-  let initLabel = "";
   let seed = 0;
   let runId = "";
-  let runToken = "";
   let game: DemoGame | undefined;
   let recorder = new InputRecorder();
   let inputController: InputController | undefined;
   let bestScore = 0;
   let runSubmitted = false;
-  let accumulator = 0;
-  let lastTime = 0;
   let loopStarted = false;
   let lastInputLabel = "";
-
-  function startHeartbeat(): void {
-    if (heartbeat !== undefined) {
-      return;
-    }
-    heartbeat = window.setInterval(() => bridge.send("game:heartbeat", {}), 2000);
-  }
-
-  function stopHeartbeat(): void {
-    if (heartbeat === undefined) {
-      return;
-    }
-    window.clearInterval(heartbeat);
-    heartbeat = undefined;
-  }
+  let heartbeatPaused = false;
 
   function readBest(save: { data: unknown } | null): number {
     if (save === null || typeof save.data !== "object" || save.data === null) {
@@ -222,19 +166,10 @@ if (!embedded) {
     const inputMode = detectInputMode();
     bestScore = Math.max(bestScore, score);
 
-    bridge.send("game:over", {
-      runId,
-      score,
-      durationMs,
-      inputMode,
-      completed: true,
-    });
-    bridge.send("game:score", { runId, runToken, score, durationMs, inputMode, seed });
-    bridge.send("game:save", {
-      slot: "default",
-      schemaVersion: 1,
-      data: { best: bestScore },
-    });
+    runtime.submitResult(
+      { runId, score, durationMs, inputMode, completed: true },
+      { save: { schemaVersion: 1, data: { best: bestScore } } },
+    );
 
     setStatus(`游戏结束 · 本局 ${score} · 最佳 ${bestScore} · 按 R 重开`);
   }
@@ -246,10 +181,8 @@ if (!embedded) {
     game.reset(seed);
     recorder.clear();
     runSubmitted = false;
-    accumulator = 0;
-    lastTime = performance.now();
-    bridge.send("game:start", { mode: "normal" });
-    setStatus(`已重新开始 · ${initLabel}`);
+    runtime.startRun("normal");
+    setStatus("已重新开始");
     render(game.snapshot());
   }
 
@@ -292,63 +225,74 @@ if (!embedded) {
     window.requestAnimationFrame(tick);
   }
 
+  let accumulator = 0;
+  let lastTime = 0;
+
   function startLoop(): void {
     if (loopStarted) {
       return;
     }
     loopStarted = true;
+    accumulator = 0;
     lastTime = performance.now();
     window.requestAnimationFrame(tick);
   }
 
-  bridge.on("host:init", (init) => {
-    window.clearInterval(readyRetry);
+  const runtime = createGameRuntime({
+    hostOrigin,
+    capabilities: {
+      gameId: "neon-dodge",
+      version: "0.2.0",
+      engine: "custom",
+      inputModes: ["keyboard", "gamepad"],
+      players: 1,
+      supportsPause: false,
+      supportsSave: true,
+      supportsReplay: false,
+      deterministic: true,
+      canvas: { width: 960, height: 540, aspect: "16:9" },
+    },
+    onInit: (init) => {
+      seed = init.seed;
+      runId = init.runId;
+      bestScore = readBest(init.save);
 
-    seed = init.seed;
-    runId = init.runId;
-    runToken = init.runToken;
-    bestScore = readBest(init.save);
-    initLabel = `run ${runId.slice(0, 8)} · seed ${seed}`;
+      game = new DemoGame({ seed });
+      recorder = new InputRecorder();
+      runSubmitted = false;
+      lastInputLabel = "";
 
-    game = new DemoGame({ seed });
-    recorder = new InputRecorder();
-    runSubmitted = false;
-    accumulator = 0;
-    lastInputLabel = "";
+      inputController?.stop();
+      inputController = createInput({ map: init.inputMap });
+      inputController.start();
 
-    inputController?.stop();
-    inputController = createInput({ map: init.inputMap });
-    inputController.start();
+      setStatus(`已初始化 · run ${runId.slice(0, 8)} · seed ${seed} · 心跳中`);
+      runtime.startRun(init.mode);
+      startLoop();
 
-    setStatus(`已初始化 · ${initLabel} · 心跳中`);
-    bridge.send("game:init:ack", { ok: true });
-    bridge.send("game:start", { mode: init.mode });
-
-    startHeartbeat();
-    startLoop();
-
-    if (toggleButton !== null) {
-      toggleButton.hidden = false;
-      toggleButton.textContent = "暂停心跳";
-    }
+      if (toggleButton !== null) {
+        toggleButton.hidden = false;
+        toggleButton.textContent = "暂停心跳";
+      }
+    },
   });
 
-  bridge.on("host:pause", () => bridge.send("game:paused", { reason: "host" }));
-  bridge.on("host:resume", () => bridge.send("game:resume", {}));
+  runtime.start();
 
   // 调试：暂停心跳，用于验证主站看门狗会在超时后判定「无响应」。
   toggleButton?.addEventListener("click", () => {
-    if (heartbeat === undefined) {
-      startHeartbeat();
-      setStatus(`已初始化 · ${initLabel} · 心跳中`);
-      if (toggleButton !== null) {
-        toggleButton.textContent = "暂停心跳";
-      }
-    } else {
-      stopHeartbeat();
-      setStatus(`心跳已暂停 · ${initLabel} · 约 10 秒后主站应判定无响应`);
+    heartbeatPaused = !heartbeatPaused;
+    if (heartbeatPaused) {
+      runtime.pauseHeartbeat();
+      setStatus(`心跳已暂停 · 约 10 秒后主站应判定无响应`);
       if (toggleButton !== null) {
         toggleButton.textContent = "恢复心跳";
+      }
+    } else {
+      runtime.resumeHeartbeat();
+      setStatus("已恢复心跳");
+      if (toggleButton !== null) {
+        toggleButton.textContent = "暂停心跳";
       }
     }
   });

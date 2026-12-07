@@ -1,6 +1,19 @@
 import type { InputMode } from "@arcade/shared";
 
-const demoGameUrl = import.meta.env.VITE_DEMO_GAME_URL ?? "http://localhost:5174";
+const gamesBase = import.meta.env.VITE_GAMES_BASE;
+const normalizedBase =
+  gamesBase === undefined
+    ? null
+    : gamesBase.endsWith("/")
+      ? gamesBase
+      : `${gamesBase}/`;
+
+function resolveGameUrl(slug: string, devPort: number): string {
+  if (normalizedBase !== null) {
+    return `${normalizedBase}games/${slug}/`;
+  }
+  return import.meta.env.DEV ? `http://localhost:${devPort}` : `/games/${slug}/`;
+}
 
 export interface GameControl {
   action: string;
@@ -38,11 +51,26 @@ export const GAMES: GameMeta[] = [
     players: 1,
     duration: "1–3 分钟",
     accent: "#5eead4",
-    url: demoGameUrl,
+    url: resolveGameUrl("neon-dodge", 5174),
     controls: [
       { action: "移动", keys: "WASD / 方向键 / 左摇杆" },
       { action: "重新开始", keys: "R" },
-      { action: "暂停心跳（调试）", keys: "游戏内按钮" },
+    ],
+  },
+  {
+    slug: "paddle-duel",
+    title: "PADDLE DUEL",
+    description:
+      "经典 1v1 乒乓，对阵会预判的 AI。先拿 5 分获胜，每击中一次球都会加分。",
+    tags: ["体育", "反应", "单人"],
+    inputModes: ["keyboard", "gamepad"],
+    players: 1,
+    duration: "1–2 分钟",
+    accent: "#a78bfa",
+    url: resolveGameUrl("paddle-duel", 5175),
+    controls: [
+      { action: "移动球拍", keys: "W / S、↑ / ↓、左摇杆" },
+      { action: "重新开始", keys: "R" },
     ],
   },
 ];
