@@ -1,0 +1,243 @@
+import {
+  createBridge,
+  type Capabilities,
+  type GameToHostMessages,
+  type HostToGameMessages,
+  type InitPayload,
+} from "@arcade/bridge";
+import { DEFAULT_INPUT_MAP } from "@arcade/input";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+
+import {
+  checkWatchdog,
+  createWatchdog,
+  failWatchdog,
+  markHeartbeat,
+  markReady,
+  type FrameStatus,
+  type WatchdogConfig,
+  type WatchdogState,
+} from "../lib/watchdog";
+
+export interface GameFrameProps {
+  /** 游戏入口地址（同源或独立子域）。 */
+  src: string;
+  title: string;
+  loadTimeoutMs?: number;
+  heartbeatTimeoutMs?: number;
+  onReady?: (capabilities: Capabilities) => void;
+  onExit?: () => void;
+}
+
+const STATUS_LABEL: Record<FrameStatus, string> = {
+  loading: "加载中",
+  ready: "运行中",
+  stalled: "无响应",
+  error: "加载失败",
+};
+
+/**
+ * 游戏容器：负责 iframe 沙箱、握手、聚焦、全屏与看门狗。
+ *
+ * 沙箱说明：游戏预期运行在独立 origin 上，因此保留 `allow-same-origin`
+ * 只会让游戏保持自己的 origin（而不是主站 origin），隔离依然成立；
+ * 这样模块脚本、指针锁等能力才能正常工作。若游戏与主站同源，必须移除该项。
+ */
+export function GameFrame({
+  src,
+  title,
+  loadTimeoutMs = 10_000,
+  heartbeatTimeoutMs = 10_000,
+  onReady,
+  onExit,
+}: GameFrameProps) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const [state, setState] = useState<WatchdogState>(() => createWatchdog(Date.now()));
+  const [progress, setProgress] = useState<number | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const callbacks = useRef({ onReady, onExit });
+  useEffect(() => {
+    callbacks.current = { onReady, onExit };
+  }, [onReady, onExit]);
+
+  const config: WatchdogConfig = useMemo(
+    () => ({ loadTimeoutMs, heartbeatTimeoutMs }),
+    [loadTimeoutMs, heartbeatTimeoutMs],
+  );
+
+  const gameUrl = useMemo(() => {
+    const url = new URL(src, window.location.href);
+    url.searchParams.set("host", window.location.origin);
+    return url.toString();
+  }, [src]);
+
+  const gameOrigin = useMemo(() => new URL(gameUrl).origin, [gameUrl]);
+
+  const retry = useCallback(() => {
+    setState(createWatchdog(Date.now()));
+    setProgress(null);
+    setReloadKey((key) => key + 1);
+  }, []);
+
+  const focusGame = useCallback(() => {
+    iframeRef.current?.contentWindow?.focus();
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    const container = containerRef.current;
+    if (container === null) {
+      return;
+    }
+
+    if (document.fullscreenElement === container) {
+      void document.exitFullscreen();
+    } else {
+      void container.requestFullscreen();
+    }
+  }, []);
+
+  // 在 iframe 开始加载前启动 Bridge，避免错过 game:ready。
+  useLayoutEffect(() => {
+    const bridge = createBridge<HostToGameMessages, GameToHostMessages>({
+      targetOrigin: gameOrigin,
+      allowedOrigins: [gameOrigin],
+      getTarget: () => iframeRef.current?.contentWindow ?? null,
+      getSelf: () => window,
+      getExpectedSource: () => iframeRef.current?.contentWindow ?? null,
+      onError: (error) => setState((prev) => failWatchdog(prev, error.message)),
+    });
+
+    let handshaken = false;
+    bridge.start();
+
+    const unsubscribe = [
+      bridge.on("game:ready", (capabilities) => {
+        if (handshaken) {
+          return;
+        }
+        handshaken = true;
+        setState((prev) => markReady(prev, Date.now()));
+        callbacks.current.onReady?.(capabilities);
+
+        const payload: InitPayload = {
+          runId: crypto.randomUUID(),
+          runToken: "dev-token",
+          mode: "normal",
+          seed: Math.floor(Math.random() * 0xffffffff),
+          player: { id: "guest", nickname: "游客", isGuest: true },
+          inputMap: DEFAULT_INPUT_MAP,
+          save: null,
+          config: {
+            locale: navigator.language,
+            reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+            volume: 0.8,
+          },
+        };
+        bridge.send("host:init", payload);
+      }),
+      bridge.on("game:init:ack", () => setProgress(1)),
+      bridge.on("game:heartbeat", () =>
+        setState((prev) => markHeartbeat(prev, Date.now())),
+      ),
+      bridge.on("game:progress", (payload) => setProgress(payload.percent)),
+      bridge.on("game:error", (payload) =>
+        setState((prev) => failWatchdog(prev, `${payload.code}: ${payload.message}`)),
+      ),
+      bridge.on("game:exit", () => callbacks.current.onExit?.()),
+    ];
+
+    return () => {
+      for (const off of unsubscribe) {
+        off();
+      }
+      bridge.stop();
+    };
+  }, [gameOrigin, reloadKey]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setState((prev) => checkWatchdog(prev, Date.now(), config));
+    }, 500);
+
+    return () => window.clearInterval(timer);
+  }, [config]);
+
+  useEffect(() => {
+    const onChange = () => {
+      setIsFullscreen(document.fullscreenElement === containerRef.current);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const showOverlay = state.status !== "ready";
+
+  return (
+    <div
+      ref={containerRef}
+      className={`game-frame game-frame--${state.status}`}
+      data-status={state.status}
+    >
+      <header className="game-frame__bar">
+        <span className="game-frame__title">{title}</span>
+        <span className="game-frame__status">
+          <span className="game-frame__dot" aria-hidden="true" />
+          {STATUS_LABEL[state.status]}
+        </span>
+        <div className="game-frame__actions">
+          <button type="button" onClick={toggleFullscreen}>
+            {isFullscreen ? "退出全屏" : "全屏"}
+          </button>
+          <button type="button" onClick={onExit}>
+            退出
+          </button>
+        </div>
+      </header>
+
+      <div className="game-frame__stage" onClick={focusGame}>
+        <iframe
+          key={reloadKey}
+          ref={iframeRef}
+          className="game-frame__iframe"
+          src={gameUrl}
+          title={title}
+          sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+          allow="fullscreen; gamepad"
+          allowFullScreen
+          referrerPolicy="no-referrer"
+          onLoad={focusGame}
+        />
+
+        {showOverlay && (
+          <div className="game-frame__overlay" role="status">
+            {state.status === "loading" ? (
+              <>
+                <span className="game-frame__spinner" aria-hidden="true" />
+                <p>正在加载游戏…</p>
+                {progress !== null && (
+                  <p className="game-frame__hint">{Math.round(progress * 100)}%</p>
+                )}
+              </>
+            ) : (
+              <>
+                <p>{state.error ?? "游戏加载失败"}</p>
+                <div className="game-frame__overlay-actions">
+                  <button type="button" onClick={retry}>
+                    重试
+                  </button>
+                  <button type="button" onClick={onExit}>
+                    退出
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

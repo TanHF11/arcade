@@ -89,7 +89,7 @@ npm run check        # lint + typecheck + test + build（提交前必须通过�
 
 - [x] **M0-1 仓库骨架**：workspaces、TS/ESLint/Vitest、三个内部包、两个 app、构建与测试跑通
 - [x] M0-2 Bridge 协议库（信封、类型、校验 + 单测）
-- [ ] M0-3 容器组件（iframe、sandbox、聚焦、看门狗、全屏）
+- [x] M0-3 容器组件（iframe、sandbox、聚焦、看门狗、全屏）
 - [ ] M0-4 输入抽象层
 - [ ] M0-5 样板游戏（确定性循环 + 存档 + 上报分数）
 - [ ] M0-6 主站最小页（握手 → 开局 → 结算）

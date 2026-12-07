@@ -93,3 +93,182 @@ code {
   color: var(--accent);
   font-family: ui-monospace, "Cascadia Code", monospace;
 }
+
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #1d2634;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #04221d;
+  font-weight: 600;
+}
+
+.primary:hover {
+  filter: brightness(1.05);
+}
+
+.playground {
+  margin: 8px 0 40px;
+}
+
+.playground__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.playground h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.playground p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.hint {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.game-frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #0f141c;
+}
+
+.game-frame__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: #121924;
+}
+
+.game-frame__title {
+  font-weight: 600;
+}
+
+.game-frame__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.game-frame__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8b98a9;
+}
+
+.game-frame--loading .game-frame__dot {
+  background: #facc15;
+}
+
+.game-frame--ready .game-frame__dot {
+  background: #4ade80;
+}
+
+.game-frame--stalled .game-frame__dot,
+.game-frame--error .game-frame__dot {
+  background: #f87171;
+}
+
+.game-frame__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.game-frame__actions button {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.game-frame__stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.game-frame__iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.game-frame__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: rgba(8, 11, 16, 0.84);
+  text-align: center;
+}
+
+.game-frame__overlay p {
+  margin: 0;
+}
+
+.game-frame__overlay-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.game-frame__spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #2a3546;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.game-frame__hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.game-frame:fullscreen {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+}
+
+.game-frame:fullscreen .game-frame__stage {
+  flex: 1;
+  aspect-ratio: auto;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
