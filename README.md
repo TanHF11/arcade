@@ -20,6 +20,7 @@ npm run dev:game   # 样板游戏 http://localhost:5174
 ```bash
 npm run check      # lint + typecheck + test + build，提交前必须通过
 npm run test       # 单测
+npm run smoke      # 只跑 Bridge 契约冒烟
 npm run lint       # ESLint
 npm run typecheck  # 全仓类型检查
 npm run build      # 构建所有 app

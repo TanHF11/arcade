@@ -50,6 +50,7 @@ npm install          # 安装依赖
 npm run dev          # 主站开发服务器
 npm run dev:game     # 样板游戏开发服务器
 npm run test         # 跑单测（vitest）
+npm run smoke        # 只跑 Bridge 契约冒烟
 npm run lint         # eslint
 npm run typecheck    # 所有 workspace 的 tsc 检查
 npm run build        # 构建所有 app
@@ -95,6 +96,6 @@ npm run check        # lint + typecheck + test + build（提交前必须通过�
 - [x] M0-5 样板游戏（确定性循环 + 存档 + 上报分数）
 - [x] M0-6 主站最小页（握手 → 开局 → 结算）
 - [x] M0-7 本地存档 + 埋点骨架
-- [ ] M0-8 契约冒烟测试
+- [x] M0-8 契约冒烟测试
 
 详见 `游戏厅实现清单.md`。
