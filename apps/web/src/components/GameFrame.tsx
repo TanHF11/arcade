@@ -118,7 +118,7 @@ export function GameFrame({
       return;
     }
 
-    if (document.fullscreenElement === container) {
+    if (document.fullscreenElement !== null) {
       void exitFullscreenAndUnlock().finally(focusGame);
     } else {
       void enterFullscreenWithOrientation(orientation, container).finally(focusGame);
