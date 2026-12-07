@@ -18,6 +18,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "vitest run packages/bridge/src/contract.test.ts",
+    "build:site": "node scripts/build-site.mjs",
+    "serve:site": "node scripts/serve-site.mjs",
     "lint": "eslint .",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build"
   },

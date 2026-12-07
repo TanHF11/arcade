@@ -54,6 +54,8 @@ npm run smoke        # 只跑 Bridge 契约冒烟
 npm run lint         # eslint
 npm run typecheck    # 所有 workspace 的 tsc 检查
 npm run build        # 构建所有 app
+npm run build:site   # 组装可部署静态站点到 dist-site/
+npm run serve:site   # 本地预览 dist-site/（http://localhost:4173）
 npm run check        # lint + typecheck + test + build（提交前必须通过）
 ```
 

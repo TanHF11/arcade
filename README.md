@@ -26,6 +26,17 @@ npm run typecheck  # 全仓类型检查
 npm run build      # 构建所有 app
 ```
 
+## 构建与部署
+
+```bash
+npm run build:site   # 组装主站 + demo 到 dist-site/
+npm run serve:site   # http://localhost:4173 预览
+```
+
+- `SITE_BASE=/arcade/` 可把站点部署到子路径（GitHub Pages 项目站点）。
+- GitHub Actions：`.github/workflows/ci.yml` 跑检查，`deploy.yml` 部署到 Pages。
+- 详细步骤与同源沙箱注意事项见 [DEPLOY.md](./DEPLOY.md)。
+
 ## 联调与看门狗验收
 
 ```bash

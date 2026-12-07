@@ -45,9 +45,10 @@ const STATUS_LABEL: Record<FrameStatus, string> = {
 /**
  * 游戏容器：负责 iframe 沙箱、握手、聚焦、全屏与看门狗。
  *
- * 沙箱说明：游戏预期运行在独立 origin 上，因此保留 `allow-same-origin`
- * 只会让游戏保持自己的 origin（而不是主站 origin），隔离依然成立；
- * 这样模块脚本、指针锁等能力才能正常工作。若游戏与主站同源，必须移除该项。
+ * 沙箱说明：保留 `allow-same-origin` 才能让模块脚本与指针锁正常工作。
+ * - 独立 origin 部署：游戏保持自己的 origin，隔离成立。
+ * - 同源部署（当前 `build:site` 的第一方 demo）：仅适用于受信任的第一方游戏；
+ *   接入第三方 / UGC 游戏前，必须迁到独立 origin 并移除 `allow-same-origin`。
  */
 export function GameFrame({
   gameId,
