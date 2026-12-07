@@ -1,0 +1,99 @@
+# AGENTS.md
+
+本文件是 AI 编码代理的项目说明书。**任何任务开始前必须先读本文件**，并遵守其中的约束。
+
+## 1. 项目是什么
+
+浏览器即点即玩的精品小游戏街机厅（Web Arcade）。主站提供大厅、游戏库、容器、账号、存档、排行榜；游戏运行在隔离 iframe 中，通过 Bridge 与主站通信。
+
+**权威文档（先读再动手）：**
+
+| 文档 | 作用 |
+|---|---|
+| `游戏厅实现清单.md` | 需求、里程碑（M0–M4）、验收标准、风险 |
+| `game-integration-spec.md` | 游戏接入协议：消息、输入、存档、排行榜、容器权限 |
+
+冲突时以 `game-integration-spec.md` 的协议为准；排期以清单的里程碑表为准。
+
+## 2. 技术栈（已拍板，勿擅自更换）
+
+- **仓库**：npm workspaces monorepo（不是 pnpm/yarn，勿加 `pnpm-lock.yaml`）
+- **语言**：TypeScript 5，`strict: true`，`verbatimModuleSyntax`，禁止 `any`
+- **前端**：React 18 + Vite 5
+- **测试**：Vitest
+- **Lint**：ESLint 9 flat config + typescript-eslint
+- **包管理**：npm（Node ≥ 20）
+
+新增运行时依赖必须先说明理由并获确认；能用现有依赖实现就不要加包。
+
+## 3. 目录结构
+
+```
+apps/
+  web/            主站（大厅、游戏库、容器）
+  game-demo/      样板游戏（用于验证接入协议）
+packages/
+  shared/         共享类型与常量（协议版本、动作集、输入方式）
+  bridge/         postMessage 协议：信封、校验、消息类型
+  input/          输入抽象：动作映射、键鼠/手柄/触屏 adapter
+```
+
+- 内部包名统一 `@arcade/*`，包之间用 `"*"` 版本引用（npm workspaces 会链接本地）。
+- 包通过 `exports` 直接暴露 `src/index.ts`（源码优先，无需先 build 包）。
+- 不要新增顶层目录，除非先更新本文件。
+
+## 4. 常用命令
+
+```bash
+npm install          # 安装依赖
+npm run dev          # 主站开发服务器
+npm run dev:game     # 样板游戏开发服务器
+npm run test         # 跑单测（vitest）
+npm run lint         # eslint
+npm run typecheck    # 所有 workspace 的 tsc 检查
+npm run build        # 构建所有 app
+npm run check        # lint + typecheck + test + build（提交前必须通过）
+```
+
+> npm 11 可能拦截 esbuild 的 postinstall。若构建报错找不到 esbuild，执行：
+> `npm install-scripts approve esbuild && npm rebuild esbuild`
+
+## 5. 架构铁律
+
+1. **契约先行**：主站与游戏只通过 `postMessage` 通信，消息必须符合 `game-integration-spec.md` 的信封与类型。
+2. **来源校验**：所有消息处理必须校验 `event.origin` 与 `event.source`；未知类型/非法结构直接丢弃。
+3. **动作抽象**：游戏只能消费动作（`jump`/`attack`…），不得写死键位；键位由 `InputMap` 决定。
+4. **确定性**：参与挑战/回放的游戏必须固定时间步 + 种子化随机 + 记录输入；禁止在逻辑里用 `Math.random()` 或 `Date.now()` 影响结果。
+5. **游戏不得直连后端**：账号、存档、分数、币一律经 Bridge 由主站处理。
+6. **隔离**：iframe 使用最小权限 sandbox；`allow-scripts` 与 `allow-same-origin` 不要同时开（除非有明确理由并记录）。
+7. **存档**：必须带 `schemaVersion`、单槽 ≤ 64KB；存档不可存放可信度要求高的数据（如币余额）。
+
+## 6. 编码约定
+
+- 命名：组件 PascalCase，函数/变量 camelCase，常量 UPPER_SNAKE，类型/接口 PascalCase。
+- 导入：类型导入统一用 `import type` / inline `type`（ESLint 会强制）。
+- 不要用 `any`；外部输入用 `unknown` + 类型守卫。
+- 纯函数优先放在 `packages/*`，副作用（DOM、网络）留在 app 层。
+- 提交信息：`<type>(<scope>): <summary>`，如 `feat(bridge): validate envelope origin`。
+- 一个任务一个提交；不要顺手重构无关模块。
+
+## 7. 任务工作流
+
+1. 先复述任务、列出 3–5 步计划，确认后再写代码。
+2. 只改任务范围内的文件；需要跨模块改动先说明。
+3. 写完必须自证：运行 `npm run check`（或相关子命令）并贴出结果。
+4. 新增/修改行为必须有测试（`packages/*/src/*.test.ts`）。
+5. 完成后更新对应里程碑的 checkbox 与状态。
+
+## 8. 当前进度
+
+- [x] **M0-1 仓库骨架**：workspaces、TS/ESLint/Vitest、三个内部包、两个 app、构建与测试跑通
+- [ ] M0-2 Bridge 协议库（信封、类型、校验 + 单测）
+- [ ] M0-3 容器组件（iframe、sandbox、聚焦、看门狗、全屏）
+- [ ] M0-4 输入抽象层
+- [ ] M0-5 样板游戏（确定性循环 + 存档 + 上报分数）
+- [ ] M0-6 主站最小页（握手 → 开局 → 结算）
+- [ ] M0-7 本地存档 + 埋点骨架
+- [ ] M0-8 契约冒烟测试
+
+详见 `游戏厅实现清单.md`。
