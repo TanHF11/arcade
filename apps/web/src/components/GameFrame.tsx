@@ -56,6 +56,7 @@ export function GameFrame({
 
   const [state, setState] = useState<WatchdogState>(() => createWatchdog(Date.now()));
   const [progress, setProgress] = useState<number | null>(null);
+  const [lastScore, setLastScore] = useState<number | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -80,6 +81,7 @@ export function GameFrame({
   const retry = useCallback(() => {
     setState(createWatchdog(Date.now()));
     setProgress(null);
+    setLastScore(null);
     setReloadKey((key) => key + 1);
   }, []);
 
@@ -140,6 +142,17 @@ export function GameFrame({
         bridge.send("host:init", payload);
       }),
       bridge.on("game:init:ack", () => setProgress(1)),
+      bridge.on("game:start", () => setLastScore(null)),
+      bridge.on("game:over", (payload) => setLastScore(payload.score)),
+      bridge.on("game:score", (_payload, envelope) => {
+        bridge.respond(envelope, "host:score:ok", {});
+      }),
+      bridge.on("game:save", (payload, envelope) => {
+        bridge.respond(envelope, "host:save:ok", {
+          slot: payload.slot,
+          updatedAt: Date.now(),
+        });
+      }),
       bridge.on("game:heartbeat", () =>
         setState((prev) => markHeartbeat(prev, Date.now())),
       ),
@@ -188,6 +201,9 @@ export function GameFrame({
           <span className="game-frame__dot" aria-hidden="true" />
           {STATUS_LABEL[state.status]}
         </span>
+        {lastScore !== null && (
+          <span className="game-frame__score">本局 {lastScore}</span>
+        )}
         <div className="game-frame__actions">
           <button type="button" onClick={toggleFullscreen}>
             {isFullscreen ? "退出全屏" : "全屏"}

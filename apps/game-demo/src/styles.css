@@ -18,7 +18,18 @@ body {
 
 .stage {
   text-align: center;
-  padding: 48px;
+  padding: 48px 24px;
+  width: 100%;
+}
+
+#game {
+  display: block;
+  width: min(960px, 92vw);
+  aspect-ratio: 16 / 9;
+  margin: 0 auto 20px;
+  border: 1px solid #2a3546;
+  border-radius: 12px;
+  background: #000;
 }
 
 .kicker {

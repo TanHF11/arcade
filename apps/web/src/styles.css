@@ -202,6 +202,14 @@ button:hover {
   margin-left: auto;
 }
 
+.game-frame__score {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1d2634;
+  color: var(--accent);
+  font-size: 12px;
+}
+
 .game-frame__actions button {
   padding: 5px 10px;
   font-size: 12px;
