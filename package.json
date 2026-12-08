@@ -16,7 +16,7 @@
     "dev:game": "npm run dev -w @arcade/game-demo",
     "dev:paddle": "npm run dev -w @arcade/game-paddle",
     "dev:snake": "npm run dev -w @arcade/game-snake",
-    "dev:breakout": "npm run dev -w @arcade/game-breakout",
+    "dev:skyhop": "npm run dev -w @arcade/game-skyhop",
     "build": "npm run build --workspaces --if-present",
     "size": "node scripts/check-size.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",

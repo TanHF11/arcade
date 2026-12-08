@@ -12,7 +12,8 @@
   "dependencies": {
     "@arcade/game-kit": "*",
     "@arcade/game-runtime": "*",
-    "@arcade/input": "*"
+    "@arcade/input": "*",
+    "@arcade/shared": "*"
   },
   "devDependencies": {
     "vite": "^5.4.10"

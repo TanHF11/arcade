@@ -6,6 +6,8 @@ export interface Cell {
   y: number;
 }
 
+type Direction = Cell;
+
 export type SnakeStatus = "running" | "over";
 
 export interface SnakeSnapshot {
@@ -17,58 +19,40 @@ export interface SnakeSnapshot {
   cols: number;
   rows: number;
   cell: number;
-  moveTicks: number;
+  width: number;
+  height: number;
+  foodEaten: number;
 }
 
-export interface SnakeGameOptions {
-  seed: number;
-  cols?: number;
-  rows?: number;
-  cell?: number;
-  moveTicks?: number;
-}
+const RIGHT: Direction = { x: 1, y: 0 };
+const LEFT: Direction = { x: -1, y: 0 };
+const UP: Direction = { x: 0, y: -1 };
+const DOWN: Direction = { x: 0, y: 1 };
 
-const DEFAULT_COLS = 32;
-const DEFAULT_ROWS = 18;
-const DEFAULT_CELL = 30;
-const DEFAULT_MOVE_TICKS = 6;
-
-function isOpposite(a: Cell, b: Cell): boolean {
-  return a.x === -b.x && a.y === -b.y;
-}
-
-function same(a: Cell, b: Cell): boolean {
-  return a.x === b.x && a.y === b.y;
-}
-
-/** 确定性贪吃蛇：每 6 个逻辑帧移动一格，撞墙/撞自己结束。 */
+/**
+ * 网格贪吃蛇：吃到食物变长加分，撞墙或撞到自己结束。
+ * 移动节奏由固定 tick 决定，种子只影响食物位置。
+ */
 export class SnakeGame {
-  readonly cols: number;
-  readonly rows: number;
-  readonly cell: number;
-  readonly moveTicks: number;
+  readonly cols = 32;
+  readonly rows = 18;
+  readonly cell = 30;
+  readonly width = this.cols * this.cell;
+  readonly height = this.rows * this.cell;
 
   private rng: Rng;
   private currentTick = 0;
-  private currentScore = 0;
   private currentStatus: SnakeStatus = "running";
+  private currentScore = 0;
+  private foodEaten = 0;
   private snake: Cell[] = [];
-  private direction: Cell = { x: 1, y: 0 };
-  private queue: Cell[] = [];
+  private direction: Direction = RIGHT;
+  private pending: Direction = RIGHT;
   private food: Cell = { x: 0, y: 0 };
-  private moveCounter = 0;
 
-  constructor(options: SnakeGameOptions) {
-    this.cols = options.cols ?? DEFAULT_COLS;
-    this.rows = options.rows ?? DEFAULT_ROWS;
-    this.cell = options.cell ?? DEFAULT_CELL;
-    this.moveTicks = options.moveTicks ?? DEFAULT_MOVE_TICKS;
-    this.rng = createRng(options.seed);
-    this.reset(options.seed);
-  }
-
-  get isOver(): boolean {
-    return this.currentStatus === "over";
+  constructor(seed: number) {
+    this.rng = createRng(seed);
+    this.resetState();
   }
 
   get tick(): number {
@@ -79,22 +63,13 @@ export class SnakeGame {
     return this.currentScore;
   }
 
+  get isOver(): boolean {
+    return this.currentStatus === "over";
+  }
+
   reset(seed: number): void {
     this.rng = createRng(seed);
-    this.currentTick = 0;
-    this.currentScore = 0;
-    this.currentStatus = "running";
-    this.moveCounter = 0;
-    this.direction = { x: 1, y: 0 };
-    this.queue = [];
-
-    const midY = Math.floor(this.rows / 2);
-    this.snake = [
-      { x: 5, y: midY },
-      { x: 4, y: midY },
-      { x: 3, y: midY },
-    ];
-    this.food = this.spawnFood();
+    this.resetState();
   }
 
   step(frame: ActionFrame): void {
@@ -103,13 +78,13 @@ export class SnakeGame {
     }
 
     this.currentTick += 1;
-    this.queueDirection(frame);
+    this.readDirection(frame);
 
-    this.moveCounter += 1;
-    if (this.moveCounter < this.moveTicks) {
+    const interval = Math.max(4, 8 - Math.floor(this.foodEaten / 2));
+    if (this.currentTick % interval !== 0) {
       return;
     }
-    this.moveCounter = 0;
+
     this.advance();
   }
 
@@ -118,53 +93,77 @@ export class SnakeGame {
       tick: this.currentTick,
       status: this.currentStatus,
       score: this.currentScore,
-      snake: this.snake.map((segment) => ({ ...segment })),
+      snake: this.snake.map((cell) => ({ ...cell })),
       food: { ...this.food },
       cols: this.cols,
       rows: this.rows,
       cell: this.cell,
-      moveTicks: this.moveTicks,
+      width: this.width,
+      height: this.height,
+      foodEaten: this.foodEaten,
     };
   }
 
-  private queueDirection(frame: ActionFrame): void {
-    let next: Cell | null = null;
+  private resetState(): void {
+    this.currentTick = 0;
+    this.currentStatus = "running";
+    this.currentScore = 0;
+    this.foodEaten = 0;
+
+    const cx = Math.floor(this.cols / 2);
+    const cy = Math.floor(this.rows / 2);
+    this.snake = [
+      { x: cx, y: cy },
+      { x: cx - 1, y: cy },
+      { x: cx - 2, y: cy },
+    ];
+    this.direction = RIGHT;
+    this.pending = RIGHT;
+    this.food = { x: cx + 2, y: cy };
+  }
+
+  private readDirection(frame: ActionFrame): void {
+    if (frame.axis.x !== 0 || frame.axis.y !== 0) {
+      if (Math.abs(frame.axis.x) >= Math.abs(frame.axis.y)) {
+        this.setDirection(frame.axis.x > 0 ? RIGHT : LEFT);
+      } else {
+        this.setDirection(frame.axis.y > 0 ? DOWN : UP);
+      }
+    }
+
     if (frame.justPressed.has("up")) {
-      next = { x: 0, y: -1 };
-    } else if (frame.justPressed.has("down")) {
-      next = { x: 0, y: 1 };
-    } else if (frame.justPressed.has("left")) {
-      next = { x: -1, y: 0 };
-    } else if (frame.justPressed.has("right")) {
-      next = { x: 1, y: 0 };
+      this.setDirection(UP);
     }
-
-    if (next === null) {
-      return;
+    if (frame.justPressed.has("down")) {
+      this.setDirection(DOWN);
     }
-
-    const last = this.queue.length > 0 ? this.queue[this.queue.length - 1] : this.direction;
-    if (last === undefined || isOpposite(next, last) || same(next, last)) {
-      return;
+    if (frame.justPressed.has("left")) {
+      this.setDirection(LEFT);
     }
-
-    if (this.queue.length < 2) {
-      this.queue.push(next);
+    if (frame.justPressed.has("right")) {
+      this.setDirection(RIGHT);
     }
   }
 
-  private advance(): void {
-    const nextDirection = this.queue.shift();
-    if (nextDirection !== undefined) {
-      this.direction = nextDirection;
+  private setDirection(next: Direction): void {
+    if (this.direction.x + next.x === 0 && this.direction.y + next.y === 0) {
+      return;
     }
+    this.pending = next;
+  }
+
+  private advance(): void {
+    this.direction = this.pending;
 
     const head = this.snake[0];
     if (head === undefined) {
       return;
     }
 
-    const next = { x: head.x + this.direction.x, y: head.y + this.direction.y };
+    const next = {
+      x: head.x + this.direction.x,
+      y: head.y + this.direction.y,
+    };
 
     if (next.x < 0 || next.x >= this.cols || next.y < 0 || next.y >= this.rows) {
       this.currentStatus = "over";
@@ -173,39 +172,37 @@ export class SnakeGame {
 
     const eating = next.x === this.food.x && next.y === this.food.y;
     const body = eating ? this.snake : this.snake.slice(0, -1);
-
     if (body.some((segment) => segment.x === next.x && segment.y === next.y)) {
       this.currentStatus = "over";
       return;
     }
 
+    if (!eating) {
+      this.snake.pop();
+    }
     this.snake.unshift(next);
+
     if (eating) {
       this.currentScore += 10;
-      this.food = this.spawnFood();
-    } else {
-      this.snake.pop();
+      this.foodEaten += 1;
+      this.placeFood();
     }
   }
 
-  private spawnFood(): Cell {
-    const occupied = new Set(
-      this.snake.map((segment) => `${segment.x},${segment.y}`),
-    );
-    const free: Cell[] = [];
-
-    for (let y = 0; y < this.rows; y += 1) {
-      for (let x = 0; x < this.cols; x += 1) {
-        if (!occupied.has(`${x},${y}`)) {
-          free.push({ x, y });
-        }
+  private placeFood(): void {
+    for (let attempt = 0; attempt < 200; attempt += 1) {
+      const candidate = {
+        x: this.rng.int(0, this.cols - 1),
+        y: this.rng.int(0, this.rows - 1),
+      };
+      if (
+        !this.snake.some(
+          (segment) => segment.x === candidate.x && segment.y === candidate.y,
+        )
+      ) {
+        this.food = candidate;
+        return;
       }
     }
-
-    if (free.length === 0) {
-      return { x: -1, y: -1 };
-    }
-
-    return free[this.rng.int(0, free.length - 1)] ?? { x: -1, y: -1 };
   }
 }

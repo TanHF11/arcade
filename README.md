@@ -15,13 +15,13 @@
 npm install
 npm run dev        # 主站 http://localhost:5173
 npm run dev:api    # 排行榜 API http://localhost:8787
-npm run dev:game     # NEON DODGE http://localhost:5174
-npm run dev:paddle   # PADDLE DUEL http://localhost:5175
-npm run dev:snake    # SNAKE http://localhost:5176
-npm run dev:breakout # BREAKOUT http://localhost:5177
+npm run dev:game   # NEON DODGE http://localhost:5174
+npm run dev:paddle # PADDLE DUEL http://localhost:5175
+npm run dev:snake  # SNAKE http://localhost:5176
+npm run dev:skyhop # SKY HOP http://localhost:5177
 ```
 
-> 目前共 4 款游戏，联调时可分别启动对应的 dev 命令；想用排行榜再加 `dev:api`。
+> 联调多款游戏时，按需启动对应的 `dev:*`；想用排行榜再加 `dev:api`。
 >
 > 手机调试：开发服务器已开放局域网，手机访问 `http://<电脑局域网IP>:5173` 即可；游戏地址会自动使用同一 hostname。排行榜需要让 API 的 `CORS_ORIGINS` 包含该 origin。
 
@@ -40,7 +40,7 @@ npm run size       # 检查体积预算
 ## 构建与部署
 
 ```bash
-npm run build:site   # 组装主站 + demo 到 dist-site/
+npm run build:site   # 组装主站 + 游戏到 dist-site/
 npm run serve:site   # http://localhost:4173 预览
 ```
 
@@ -55,6 +55,8 @@ npm run dev        # 主站 http://localhost:5173
 npm run dev:api    # 排行榜 API http://localhost:8787
 npm run dev:game   # NEON DODGE http://localhost:5174
 npm run dev:paddle # PADDLE DUEL http://localhost:5175
+npm run dev:snake  # SNAKE http://localhost:5176
+npm run dev:skyhop # SKY HOP http://localhost:5177
 ```
 
 打开主站，流程为：**游戏库 → 游戏详情 → 开始游戏 → 结算 → 再来一局 / 返回详情**。

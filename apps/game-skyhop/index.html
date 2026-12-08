@@ -3,19 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Breakout · Arcade</title>
+    <title>Sky Hop · Arcade</title>
   </head>
   <body>
     <main class="stage">
       <p class="kicker">Game Demo</p>
-      <h1>BREAKOUT</h1>
+      <h1>SKY HOP</h1>
       <canvas id="game" width="960" height="540"></canvas>
 
       <div class="touch-controls" id="touch-controls" aria-label="触屏控制">
-        <div class="touch-horizontal">
-          <button type="button" class="touch-btn" data-action="left" aria-label="左">◀</button>
-          <button type="button" class="touch-btn" data-action="right" aria-label="右">▶</button>
-        </div>
+        <button type="button" class="touch-btn touch-btn--jump" data-action="jump" aria-label="跳跃">跳</button>
         <button type="button" class="touch-btn touch-btn--restart" data-action="restart" aria-label="重新开始">R</button>
       </div>
 

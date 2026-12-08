@@ -72,26 +72,12 @@ h1 {
   }
 }
 
-.touch-dpad {
-  display: grid;
-  grid-template-columns: repeat(3, 56px);
-  grid-template-rows: repeat(3, 56px);
-  gap: 6px;
-}
-
-.touch-horizontal {
-  display: flex;
-  gap: 6px;
-}
-
 .touch-btn {
-  width: 56px;
-  height: 56px;
   border: 1px solid #2a3546;
   border-radius: 14px;
   background: rgba(29, 38, 52, 0.92);
   color: #e6edf3;
-  font-size: 20px;
+  font-size: 18px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -102,24 +88,16 @@ h1 {
   background: #12302c;
 }
 
-.touch-btn--up {
-  grid-area: 1 / 2;
-}
-
-.touch-btn--left {
-  grid-area: 2 / 1;
-}
-
-.touch-btn--down {
-  grid-area: 3 / 2;
-}
-
-.touch-btn--right {
-  grid-area: 2 / 3;
+.touch-btn--jump {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  font-size: 20px;
 }
 
 .touch-btn--restart {
   width: auto;
   min-width: 72px;
+  height: 56px;
   padding: 0 20px;
 }

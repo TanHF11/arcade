@@ -11,7 +11,7 @@ const games = [
   { workspace: "@arcade/game-demo", dir: "apps/game-demo", slug: "neon-dodge" },
   { workspace: "@arcade/game-paddle", dir: "apps/game-paddle", slug: "paddle-duel" },
   { workspace: "@arcade/game-snake", dir: "apps/game-snake", slug: "snake" },
-  { workspace: "@arcade/game-breakout", dir: "apps/game-breakout", slug: "breakout" },
+  { workspace: "@arcade/game-skyhop", dir: "apps/game-skyhop", slug: "sky-hop" },
 ];
 
 function runNpm(args, env) {

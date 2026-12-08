@@ -33,8 +33,8 @@ apps/
   web/            主站（大厅、游戏库、容器）
   game-demo/      样板游戏 NEON DODGE
   game-paddle/    第二款游戏 PADDLE DUEL
-  game-snake/     第三款游戏 SNAKE
-  game-breakout/  第四款游戏 BREAKOUT
+  game-snake/     SNAKE
+  game-skyhop/    SKY HOP
   api/           排行榜 API（Node + SQLite）
 packages/
   shared/         共享类型与常量（协议版本、动作集、输入方式）
@@ -57,7 +57,7 @@ npm run dev:api      # 排行榜 API（:8787）
 npm run dev:game     # NEON DODGE（:5174）
 npm run dev:paddle   # PADDLE DUEL（:5175）
 npm run dev:snake    # SNAKE（:5176）
-npm run dev:breakout # BREAKOUT（:5177）
+npm run dev:skyhop   # SKY HOP（:5177）
 npm run test         # 跑单测（vitest）
 npm run smoke        # 只跑 Bridge 契约冒烟
 npm run lint         # eslint
@@ -117,7 +117,6 @@ npm run check        # lint + typecheck + test + build（提交前必须通过�
 - [x] **M1-3 资源懒加载 + 性能预算**：路由级 code splitting、`npm run size` 体积门禁
 - [x] **M1-4 基础排行榜**：Node + SQLite API、一次性运行券、分输入方式榜单、前端接入
 - [x] **M1-5 移动端触屏控制**：屏幕方向键 / 重开，`inputModes` 含 touch
-- [ ] **M1-6 内容扩充**：目标 10–15 款，当前 4 款（NEON DODGE / PADDLE DUEL / SNAKE / BREAKOUT）
-- [x] 抽出 `createGameShell`，新游戏只需实现确定性模拟 + 渲染
+- [x] **M1-6 内容扩充（第一批）**：SNAKE、SKY HOP
 
 详见 `游戏厅实现清单.md`。

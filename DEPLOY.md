@@ -29,7 +29,7 @@ dist-site/
   games/neon-dodge/     # NEON DODGE
   games/paddle-duel/    # PADDLE DUEL
   games/snake/          # SNAKE
-  games/breakout/       # BREAKOUT
+  games/sky-hop/        # SKY HOP
 ```
 
 ## GitHub Actions

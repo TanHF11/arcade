@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./shell.css": "./src/shell.css"
+    ".": "./src/index.ts"
   },
   "types": "./src/index.ts",
   "scripts": {
