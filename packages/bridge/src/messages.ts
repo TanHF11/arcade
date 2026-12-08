@@ -148,6 +148,8 @@ export interface ReplayRecord {
 
 export interface ReplayPayload {
   replay: ReplayRecord;
+  runId?: string;
+  runToken?: string;
 }
 
 export interface ReplayPlayPayload {

@@ -7,9 +7,12 @@ import { applyEquippedCosmetics, useCosmetics } from "./lib/cosmetics";
 import { fetchProfile } from "./lib/progress";
 import { AuthPage } from "./pages/AuthPage";
 import { FriendsPage } from "./pages/FriendsPage";
+import { GuildPage } from "./pages/GuildPage";
+import { PartyPage } from "./pages/PartyPage";
 import { Lobby } from "./pages/Lobby";
 import { PassportPage } from "./pages/PassportPage";
 import { Play } from "./pages/Play";
+import { ReplayPage } from "./pages/ReplayPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ShopPage } from "./pages/ShopPage";
 import { useRoute } from "./routing";
@@ -69,6 +72,14 @@ function RoutedContent() {
     return <FriendsPage onBack={() => navigate({ name: "lobby" })} />;
   }
 
+  if (route.name === "guild") {
+    return <GuildPage onBack={() => navigate({ name: "lobby" })} />;
+  }
+
+  if (route.name === "party") {
+    return <PartyPage onBack={() => navigate({ name: "lobby" })} />;
+  }
+
   const game = findGame(route.slug);
 
   if (game === undefined) {
@@ -93,7 +104,17 @@ function RoutedContent() {
         game={game}
         onPlay={() => navigate({ name: "play", slug: game.slug, daily: false })}
         onDaily={() => navigate({ name: "play", slug: game.slug, daily: true })}
+        onReplay={() => navigate({ name: "replay", slug: game.slug })}
         onBack={() => navigate({ name: "lobby" })}
+      />
+    );
+  }
+
+  if (route.name === "replay") {
+    return (
+      <ReplayPage
+        game={game}
+        onBack={() => navigate({ name: "detail", slug: game.slug })}
       />
     );
   }
@@ -149,6 +170,8 @@ export function App() {
           onShop={() => navigate({ name: "shop" })}
           onSettings={() => navigate({ name: "settings" })}
           onFriends={() => navigate({ name: "friends" })}
+          onGuild={() => navigate({ name: "guild" })}
+          onParty={() => navigate({ name: "party" })}
         />
       </div>
       <Suspense fallback={<p className="loading">加载中…</p>}>

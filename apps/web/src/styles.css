@@ -1843,3 +1843,381 @@ html[data-theme="theme-midnight"] body {
     align-items: flex-start;
   }
 }
+
+/* ── 幽灵回放 ── */
+.replay-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 0;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.replay-card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.replay-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.replay-page__head {
+  margin: 18px 0;
+}
+
+.replay-page__meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.replay-player {
+  margin: 16px 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #080b11;
+}
+
+.replay-player__bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.replay-player__stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.replay-player__iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+.replay-player__hint {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .replay-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ── 公会 ── */
+.guild-page {
+  max-width: 860px;
+}
+
+.guild-head {
+  margin: 16px 0 24px;
+}
+
+.guild-form {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.guild-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.guild-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0 22px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(167, 139, 250, 0.12), transparent 55%),
+    var(--panel);
+}
+
+.guild-card h2 {
+  margin: 4px 0;
+}
+
+.guild-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.guild-page h2 {
+  margin: 24px 0 12px;
+  font-size: 18px;
+}
+
+@media (max-width: 640px) {
+  .guild-form,
+  .guild-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ── 弹幕 ── */
+.danmaku {
+  margin: 0 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.danmaku__messages {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 9px 12px;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+
+.danmaku__item {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.danmaku__item strong {
+  margin-right: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.danmaku__empty {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.danmaku__form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+}
+
+.danmaku__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #0b0e14;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.danmaku__form button {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.danmaku__form button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.danmaku__error {
+  color: #f87171;
+  font-size: 11px;
+}
+
+/* ── 接力挑战 ── */
+.relay-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.relay-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.relay-list li strong {
+  color: var(--accent);
+}
+
+.relay-list li span {
+  color: var(--muted);
+}
+
+.relay-list__done {
+  margin-left: auto;
+  color: #4ade80 !important;
+}
+
+.relay-list__pending {
+  margin-left: auto;
+  color: #facc15 !important;
+}
+
+/* ── 派对模式 ── */
+.party-page {
+  max-width: 960px;
+}
+
+.party-head {
+  margin: 16px 0 22px;
+}
+
+.party-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.party-setup label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.party-setup select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #0b0e14;
+  color: var(--text);
+  font: inherit;
+}
+
+.party-players {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.party-players > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.party-turn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.party-turn span {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.party-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.party-result p {
+  margin: 0;
+}
+
+.party-done {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.party-done ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.party-done li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.party-done li span:first-child {
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+}
+
+.party-done li span:last-child {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.party-actions {
+  display: flex;
+  gap: 10px;
+}

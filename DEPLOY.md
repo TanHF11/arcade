@@ -92,6 +92,10 @@ npm run dev:api
 - `GET /settings/input`、`PUT /settings/input`（输入设置云同步，需登录）
 - `GET /activities`、`POST /activities/:id/claim`（活动，需登录领取）
 - `GET /season`、`POST /season/claim/:tierId`（赛季通行证，需登录）
+- `POST /replays`、`GET /replays/:gameId/top?mode=normal|daily`（确定性回放）
+- `GET /guild`、`POST /guild`、`POST /guild/join`、`POST /guild/leave`、`GET /guilds/leaderboard`（公会 / 周榜）
+- `GET /relays`、`POST /relays`（异步接力，需登录）
+- `GET /danmaku/:gameId`、`POST /danmaku`（弹幕）
 - `GET /calendar?date=YYYY-MM-DD`（UTC 街机日历：双倍币日 / 每日奖励）
 - `GET /friends`、`POST /friends`、`DELETE /friends/:friendId`、`GET /friends/leaderboard?gameId=&inputMode=`（好友 / 好友榜，需登录）
 - `GET/POST /admin/activities`（后台配置，需 `ADMIN_TOKEN` + `x-admin-token`）

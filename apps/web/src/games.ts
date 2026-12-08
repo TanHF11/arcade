@@ -317,3 +317,22 @@ export const GAMES: GameMeta[] = [
 export function findGame(slug: string): GameMeta | undefined {
   return GAMES.find((game) => game.slug === slug);
 }
+
+/** 支持确定性回放的游戏（使用共享 startArcadeGame 运行时）。 */
+export const REPLAY_GAME_IDS: ReadonlySet<string> = new Set([
+  "breakout",
+  "2048",
+  "memory",
+  "simon",
+  "tetris",
+  "whack",
+  "invaders",
+  "asteroids",
+  "minesweeper",
+  "connect4",
+  "dino-run",
+]);
+
+export function supportsReplay(slug: string): boolean {
+  return REPLAY_GAME_IDS.has(slug);
+}

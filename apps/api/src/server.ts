@@ -10,10 +10,14 @@ import {
 import type { AuthReason, AuthService } from "./auth.js";
 import type { ActivitiesService, ActivityRule } from "./activities.js";
 import type { CloudSaveService } from "./cloudSave.js";
+import type { DanmakuService } from "./danmaku.js";
 import type { FriendsService } from "./friends.js";
+import type { GuildService } from "./guild.js";
 import type { ProgressService } from "./progress.js";
 import type { RateLimiter } from "./rateLimit.js";
+import type { RelayService } from "./relay.js";
 import { isInputMode, type LeaderboardService, utcDateString } from "./service.js";
+import type { ReplayService } from "./replay.js";
 import type { SettingsService } from "./settings.js";
 import type { SeasonService } from "./season.js";
 import type { ShopService } from "./shop.js";
@@ -27,13 +31,17 @@ export interface ApiServerOptions {
   activities: ActivitiesService;
   settings: SettingsService;
   season: SeasonService;
+  replays: ReplayService;
   friends: FriendsService;
+  guilds: GuildService;
+  danmaku: DanmakuService;
+  relayChallenges: RelayService;
   adminToken?: string;
   allowedOrigins: readonly string[];
   rateLimiter?: RateLimiter;
 }
 
-const MAX_BODY_BYTES = 128 * 1024;
+const MAX_BODY_BYTES = 640 * 1024;
 const GAME_ID_PATTERN = /^[a-z0-9-]{1,64}$/;
 
 function sendJson(response: ServerResponse, status: number, body: unknown): void {
@@ -381,6 +389,237 @@ async function handle(
               : result.reason === "LOCKED"
                 ? 409
                 : 400;
+        sendJson(response, status, result);
+      }
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/replays") {
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const body = await readJson(request);
+      if (
+        !isRecord(body) ||
+        typeof body.runId !== "string" ||
+        typeof body.runToken !== "string"
+      ) {
+        sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+        return;
+      }
+
+      const result = options.replays.save(
+        body.runId,
+        body.runToken,
+        body.replay,
+      );
+      if (result.ok) {
+        sendJson(response, 200, result);
+        return;
+      }
+      const status =
+        result.reason === "RUN_NOT_FOUND"
+          ? 404
+          : result.reason === "TOKEN_MISMATCH"
+            ? 403
+            : 400;
+      sendJson(response, status, result);
+      return;
+    }
+
+    const replayTopMatch = /^\/replays\/([^/]+)\/top$/.exec(url.pathname);
+    if (request.method === "GET" && replayTopMatch !== null) {
+      const gameId = decodeURIComponent(replayTopMatch[1] ?? "");
+      if (!GAME_ID_PATTERN.test(gameId)) {
+        sendJson(response, 400, { ok: false, error: "invalid gameId" });
+        return;
+      }
+      const mode = url.searchParams.get("mode") === "daily" ? "daily" : "normal";
+      const dateParam = url.searchParams.get("date");
+      if (dateParam !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+        sendJson(response, 400, { ok: false, error: "invalid date" });
+        return;
+      }
+
+      const replay = options.replays.top(
+        gameId,
+        mode,
+        dateParam ?? utcDateString(Date.now()),
+      );
+      if (replay === null) {
+        sendJson(response, 404, { ok: false, reason: "NOT_FOUND" });
+      } else {
+        sendJson(response, 200, { ok: true, ...replay });
+      }
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/guild") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      sendJson(response, 200, { ok: true, guild: options.guilds.getForUser(user.id) });
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/guilds/leaderboard") {
+      sendJson(response, 200, {
+        ok: true,
+        entries: options.guilds.leaderboard(),
+      });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/guild") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const body = await readJson(request);
+      if (!isRecord(body) || typeof body.name !== "string") {
+        sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+        return;
+      }
+      const result = options.guilds.create(user.id, body.name);
+      sendJson(
+        response,
+        result.ok ? 200 : result.reason === "NAME_TAKEN" ? 409 : 400,
+        result,
+      );
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/guild/join") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const body = await readJson(request);
+      if (!isRecord(body) || typeof body.name !== "string") {
+        sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+        return;
+      }
+      const result = options.guilds.join(user.id, body.name);
+      sendJson(
+        response,
+        result.ok ? 200 : result.reason === "NOT_FOUND" ? 404 : 400,
+        result,
+      );
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/guild/leave") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      const removed = options.guilds.leave(user.id);
+      sendJson(response, removed ? 200 : 404, { ok: removed });
+      return;
+    }
+
+    const danmakuMatch = /^\/danmaku\/([^/]+)$/.exec(url.pathname);
+    if (request.method === "GET" && danmakuMatch !== null) {
+      const gameId = decodeURIComponent(danmakuMatch[1] ?? "");
+      if (!GAME_ID_PATTERN.test(gameId)) {
+        sendJson(response, 400, { ok: false, error: "invalid gameId" });
+        return;
+      }
+      sendJson(response, 200, {
+        ok: true,
+        messages: options.danmaku.list(gameId),
+      });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/danmaku") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const body = await readJson(request);
+      if (
+        !isRecord(body) ||
+        typeof body.gameId !== "string" ||
+        !GAME_ID_PATTERN.test(body.gameId) ||
+        typeof body.text !== "string"
+      ) {
+        sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+        return;
+      }
+      const result = options.danmaku.post(user.id, body.gameId, body.text);
+      sendJson(response, result.ok ? 200 : 400, result);
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/relays") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      sendJson(response, 200, {
+        ok: true,
+        ...options.relayChallenges.list(user.id),
+      });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/relays") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const body = await readJson(request);
+      if (
+        !isRecord(body) ||
+        typeof body.opponentId !== "string" ||
+        typeof body.gameId !== "string" ||
+        !GAME_ID_PATTERN.test(body.gameId)
+      ) {
+        sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+        return;
+      }
+      const result = options.relayChallenges.create(
+        user.id,
+        body.opponentId,
+        body.gameId,
+      );
+      if (result.ok) {
+        sendJson(response, 200, result);
+      } else {
+        const status =
+          result.reason === "NOT_FOUND"
+            ? 404
+            : result.reason === "NO_SCORE"
+              ? 409
+              : 400;
         sendJson(response, status, result);
       }
       return;
@@ -766,6 +1005,7 @@ async function handle(
 
       if (result.ok && result.userId !== undefined) {
         const progress = options.progress.recordResult({ userId: result.userId });
+        options.relayChallenges.recordScore(result.userId, runId, score);
         sendJson(response, 200, {
           ...result,
           rewards: progress.unlocked.map((achievement) => achievement.code),

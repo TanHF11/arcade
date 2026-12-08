@@ -56,6 +56,21 @@ describe("parseRoute", () => {
     expect(parseRoute("#/friends")).toEqual({ name: "friends" });
   });
 
+  it("parses the replay route", () => {
+    expect(parseRoute("#/replay/snake")).toEqual({
+      name: "replay",
+      slug: "snake",
+    });
+  });
+
+  it("parses the guild route", () => {
+    expect(parseRoute("#/guild")).toEqual({ name: "guild" });
+  });
+
+  it("parses the party route", () => {
+    expect(parseRoute("#/party")).toEqual({ name: "party" });
+  });
+
   it("round-trips through routeToHash", () => {
     const detail = { name: "detail" as const, slug: "neon-dodge" };
     const play = { name: "play" as const, slug: "neon-dodge", daily: false };

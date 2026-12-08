@@ -7,6 +7,8 @@ export interface AccountBarProps {
   onShop: () => void;
   onSettings: () => void;
   onFriends: () => void;
+  onGuild: () => void;
+  onParty: () => void;
 }
 
 export function AccountBar({
@@ -15,6 +17,8 @@ export function AccountBar({
   onShop,
   onSettings,
   onFriends,
+  onGuild,
+  onParty,
 }: AccountBarProps) {
   const { user, loading, enabled, logout } = useAuth();
   const cosmetics = useCosmetics();
@@ -54,6 +58,12 @@ export function AccountBar({
         <button type="button" onClick={onFriends}>
           好友
         </button>
+        <button type="button" onClick={onGuild}>
+          公会
+        </button>
+        <button type="button" onClick={onParty}>
+          派对
+        </button>
         <button type="button" onClick={onSettings}>
           设置
         </button>
@@ -75,6 +85,12 @@ export function AccountBar({
       </button>
       <button type="button" onClick={onFriends}>
         好友
+      </button>
+      <button type="button" onClick={onGuild}>
+        公会
+      </button>
+      <button type="button" onClick={onParty}>
+        派对
       </button>
       <button type="button" onClick={onSettings}>
         设置

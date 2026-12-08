@@ -11,6 +11,11 @@ import {
   type Friend,
   type FriendScore,
 } from "../lib/friends";
+import {
+  createRelay,
+  fetchRelays,
+  type RelayList,
+} from "../lib/relays";
 
 export interface FriendsPageProps {
   onBack: () => void;
@@ -32,6 +37,7 @@ export function FriendsPage({ onBack }: FriendsPageProps) {
   const [busy, setBusy] = useState(false);
   const [gameSlug, setGameSlug] = useState(GAMES[0]?.slug ?? "");
   const [inputMode, setInputMode] = useState<InputMode>("keyboard");
+  const [relays, setRelays] = useState<RelayList>({ incoming: [], outgoing: [] });
 
   const loadFriends = useCallback(async () => {
     const next = await fetchFriends();
@@ -46,9 +52,17 @@ export function FriendsPage({ onBack }: FriendsPageProps) {
     setScores(next ?? []);
   }, [gameSlug, inputMode]);
 
+  const loadRelays = useCallback(async () => {
+    const next = await fetchRelays();
+    if (next !== null) {
+      setRelays(next);
+    }
+  }, []);
+
   useEffect(() => {
     void loadFriends();
-  }, [loadFriends, user?.id]);
+    void loadRelays();
+  }, [loadFriends, loadRelays, user?.id]);
 
   useEffect(() => {
     void loadScores();
@@ -78,6 +92,23 @@ export function FriendsPage({ onBack }: FriendsPageProps) {
       setMessage(`已移除 ${friend.username}`);
       await loadFriends();
       await loadScores();
+      await loadRelays();
+    }
+  };
+
+  const startRelay = async (friend: Friend): Promise<void> => {
+    const result = await createRelay(friend.id, gameSlug);
+    if (result === null) {
+      setMessage("发起失败，请确认 API 已连接");
+    } else if (result.ok) {
+      setMessage(
+        `已向 ${friend.username} 发起接力，目标 ${result.relay.targetScore} 分`,
+      );
+      await loadRelays();
+    } else if (result.reason === "NO_SCORE") {
+      setMessage("先在这个游戏留下成绩，才能发起接力");
+    } else {
+      setMessage("发起失败");
     }
   };
 
@@ -127,6 +158,9 @@ export function FriendsPage({ onBack }: FriendsPageProps) {
                   <span className="friend-list__since">
                     加好友于 {new Date(friend.friendsSince).toLocaleDateString()}
                   </span>
+                  <button type="button" onClick={() => void startRelay(friend)}>
+                    接力
+                  </button>
                   <button type="button" onClick={() => void remove(friend)}>
                     移除
                   </button>
@@ -176,6 +210,38 @@ export function FriendsPage({ onBack }: FriendsPageProps) {
                 </li>
               ))}
             </ol>
+          )}
+
+          <h2>接力挑战</h2>
+          <p className="leaderboard__hint">
+            用当前选中的游戏向好友发起接力：好友在任意一局超过目标分即完成。
+          </p>
+          {relays.incoming.length + relays.outgoing.length === 0 ? (
+            <p className="leaderboard__hint">还没有接力，点好友旁的「接力」发起。</p>
+          ) : (
+            <ul className="relay-list">
+              {[...relays.incoming, ...relays.outgoing].map((relay) => (
+                <li key={relay.id}>
+                  <strong>
+                    {relay.challenger.name} → {relay.opponent.name}
+                  </strong>
+                  <span>
+                    {GAMES.find((game) => game.slug === relay.gameId)?.title ??
+                      relay.gameId}{" "}
+                    · 目标 {relay.targetScore} 分
+                  </span>
+                  <span
+                    className={
+                      relay.status === "completed"
+                        ? "relay-list__done"
+                        : "relay-list__pending"
+                    }
+                  >
+                    {relay.status === "completed" ? "已完成" : "进行中"}
+                  </span>
+                </li>
+              ))}
+            </ul>
           )}
         </>
       )}

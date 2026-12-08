@@ -2,6 +2,7 @@ import type { OverPayload } from "@arcade/bridge";
 import { useEffect, useState } from "react";
 
 import { GameFrame } from "../components/GameFrame";
+import { Danmaku } from "../components/Danmaku";
 import { Leaderboard } from "../components/Leaderboard";
 import { ShareCard } from "../components/ShareCard";
 import { utcDateString } from "../lib/daily";
@@ -59,6 +60,8 @@ export function Play({ game, mode, onBack }: PlayProps) {
         onOver={setResult}
         onScore={setRank}
       />
+
+      <Danmaku gameId={game.slug} />
 
       {result !== null && (
         <div className="result">

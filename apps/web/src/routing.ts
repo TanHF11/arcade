@@ -4,11 +4,14 @@ export type Route =
   | { name: "lobby" }
   | { name: "detail"; slug: string }
   | { name: "play"; slug: string; daily: boolean }
+  | { name: "replay"; slug: string }
   | { name: "auth"; mode: "login" | "register" }
   | { name: "passport" }
   | { name: "shop" }
   | { name: "settings" }
-  | { name: "friends" };
+  | { name: "friends" }
+  | { name: "guild" }
+  | { name: "party" };
 
 /** 解析 `#/games/:slug`、`#/play/:slug[/daily]`、`#/auth[/register]`、`#/passport`、`#/shop`、`#/settings`、`#/friends`。 */
 export function parseRoute(hash: string): Route {
@@ -20,6 +23,9 @@ export function parseRoute(hash: string): Route {
   }
   if (parts[0] === "play" && parts[1] !== undefined) {
     return { name: "play", slug: parts[1], daily: parts[2] === "daily" };
+  }
+  if (parts[0] === "replay" && parts[1] !== undefined) {
+    return { name: "replay", slug: parts[1] };
   }
   if (parts[0] === "auth") {
     return { name: "auth", mode: parts[1] === "register" ? "register" : "login" };
@@ -36,6 +42,12 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === "friends") {
     return { name: "friends" };
   }
+  if (parts[0] === "guild") {
+    return { name: "guild" };
+  }
+  if (parts[0] === "party") {
+    return { name: "party" };
+  }
   return { name: "lobby" };
 }
 
@@ -45,6 +57,8 @@ export function routeToHash(route: Route): string {
       return `#/games/${route.slug}`;
     case "play":
       return `#/play/${route.slug}${route.daily ? "/daily" : ""}`;
+    case "replay":
+      return `#/replay/${route.slug}`;
     case "auth":
       return route.mode === "register" ? "#/auth/register" : "#/auth";
     case "passport":
@@ -55,6 +69,10 @@ export function routeToHash(route: Route): string {
       return "#/settings";
     case "friends":
       return "#/friends";
+    case "guild":
+      return "#/guild";
+    case "party":
+      return "#/party";
     case "lobby":
       return "#/";
   }

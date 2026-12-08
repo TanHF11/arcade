@@ -6,6 +6,7 @@ import {
   type HostToGameMessages,
   type InitPayload,
   type OverPayload,
+  type ReplayRecord,
   type SaveRequestPayload,
   type ScorePayload,
 } from "@arcade/bridge";
@@ -13,6 +14,8 @@ import {
 export interface SubmitOptions {
   /** 附带写入的存档（可选）。 */
   save?: { slot?: string; schemaVersion: number; data: unknown };
+  /** 附带上传的确定性回放（可选）。 */
+  replay?: ReplayRecord;
 }
 
 export interface GameRuntimeOptions {
@@ -21,6 +24,7 @@ export interface GameRuntimeOptions {
   onInit: (init: InitPayload) => void;
   onPause?: () => void;
   onResume?: () => void;
+  onReplay?: (replay: ReplayRecord) => void;
   onError?: (error: Error) => void;
   heartbeatMs?: number;
   readyRetryMs?: number;
@@ -110,6 +114,10 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     options.onResume?.();
   });
 
+  bridge.on("host:replayPlay", (payload) => {
+    options.onReplay?.(payload.replay);
+  });
+
   return {
     start(): void {
       if (started) {
@@ -138,6 +146,14 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     submitResult(over: OverPayload, submitOptions: SubmitOptions = {}): void {
       if (init === null) {
         return;
+      }
+
+      if (submitOptions.replay !== undefined) {
+        bridge.send("game:replay", {
+          replay: submitOptions.replay,
+          runId: over.runId,
+          runToken: init.runToken,
+        });
       }
 
       bridge.send("game:over", over);

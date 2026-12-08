@@ -6,9 +6,13 @@ import { openDatabase } from "./db.js";
 import { ActivitiesService } from "./activities.js";
 import { AuthService } from "./auth.js";
 import { CloudSaveService } from "./cloudSave.js";
+import { DanmakuService } from "./danmaku.js";
 import { FriendsService } from "./friends.js";
+import { GuildService } from "./guild.js";
 import { ProgressService } from "./progress.js";
 import { RateLimiter } from "./rateLimit.js";
+import { RelayService } from "./relay.js";
+import { ReplayService } from "./replay.js";
 import { createApiServer } from "./server.js";
 import { SeasonService } from "./season.js";
 import { LeaderboardService } from "./service.js";
@@ -40,7 +44,11 @@ const shop = new ShopService(db, progress);
 const activities = new ActivitiesService(db, progress);
 const settings = new SettingsService(db);
 const season = new SeasonService(db, progress);
+const replays = new ReplayService(db);
 const friends = new FriendsService(db);
+const guilds = new GuildService(db);
+const danmaku = new DanmakuService(db);
+const relayChallenges = new RelayService(db);
 const server = createApiServer({
   service,
   auth,
@@ -50,7 +58,11 @@ const server = createApiServer({
   activities,
   settings,
   season,
+  replays,
   friends,
+  guilds,
+  danmaku,
+  relayChallenges,
   adminToken: process.env.ADMIN_TOKEN,
   allowedOrigins,
   rateLimiter: new RateLimiter(120, 60_000),

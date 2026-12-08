@@ -1,5 +1,5 @@
 import { Leaderboard } from "../components/Leaderboard";
-import { INPUT_MODE_LABEL, type GameMeta } from "../games";
+import { INPUT_MODE_LABEL, supportsReplay, type GameMeta } from "../games";
 import { utcDateString } from "../lib/daily";
 import { useGamepadStatus } from "../lib/gamepad";
 import { enterFullscreenWithOrientation, prefersCoarsePointer } from "../lib/orientation";
@@ -8,10 +8,11 @@ export interface GameDetailProps {
   game: GameMeta;
   onPlay: () => void;
   onDaily: () => void;
+  onReplay: () => void;
   onBack: () => void;
 }
 
-export function GameDetail({ game, onPlay, onDaily, onBack }: GameDetailProps) {
+export function GameDetail({ game, onPlay, onDaily, onReplay, onBack }: GameDetailProps) {
   const gamepad = useGamepadStatus();
 
   const start = (): void => {
@@ -103,6 +104,18 @@ export function GameDetail({ game, onPlay, onDaily, onBack }: GameDetailProps) {
       </section>
 
       <Leaderboard gameId={game.slug} inputModes={game.inputModes} />
+
+      {supportsReplay(game.slug) && (
+        <section className="replay-card">
+          <div>
+            <h2>幽灵回放</h2>
+            <p>观看当前榜一的确定性输入日志重演。</p>
+          </div>
+          <button type="button" onClick={onReplay}>
+            观看榜一回放
+          </button>
+        </section>
+      )}
 
       <button type="button" className="primary primary--lg" onClick={start}>
         开始游戏

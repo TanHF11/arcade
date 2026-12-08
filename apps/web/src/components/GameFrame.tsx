@@ -23,6 +23,7 @@ import { fetchCloudSave, putCloudSave } from "../lib/cloudSave";
 import { getDeviceId } from "../lib/device";
 import { buildInputMap, fetchInputSettings } from "../lib/inputSettings";
 import { createRun, submitScore, type RunTicket } from "../lib/leaderboard";
+import { uploadReplay } from "../lib/replay";
 import {
   enterFullscreenWithOrientation,
   exitFullscreenAndUnlock,
@@ -240,6 +241,11 @@ export function GameFrame({
           inputMode: payload.inputMode,
         });
         callbacks.current.onOver?.(payload);
+      }),
+      bridge.on("game:replay", (payload) => {
+        if (payload.runId !== undefined && payload.runToken !== undefined) {
+          void uploadReplay(payload.runId, payload.runToken, payload.replay);
+        }
       }),
       bridge.on("game:score", (payload, envelope) => {
         void (async () => {

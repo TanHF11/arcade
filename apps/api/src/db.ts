@@ -175,6 +175,48 @@ export function openDatabase(path: string): DatabaseSyncType {
       claimed_at INTEGER NOT NULL,
       PRIMARY KEY (user_id, season_id, tier_id)
     );
+
+    CREATE TABLE IF NOT EXISTS replays (
+      run_id TEXT PRIMARY KEY,
+      game_id TEXT NOT NULL,
+      user_id TEXT,
+      replay TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS guilds (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL UNIQUE,
+      owner_id TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS guild_members (
+      guild_id TEXT NOT NULL,
+      user_id TEXT NOT NULL UNIQUE,
+      role TEXT NOT NULL,
+      joined_at INTEGER NOT NULL,
+      PRIMARY KEY (guild_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS danmaku (
+      id TEXT PRIMARY KEY,
+      game_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      text TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS relays (
+      id TEXT PRIMARY KEY,
+      challenger_id TEXT NOT NULL,
+      opponent_id TEXT NOT NULL,
+      game_id TEXT NOT NULL,
+      target_score INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      completed_at INTEGER
+    );
   `);
 
   ensureColumn(db, "activities", "rule", "rule TEXT");
