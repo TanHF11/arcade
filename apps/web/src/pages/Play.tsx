@@ -3,25 +3,27 @@ import { useEffect, useState } from "react";
 
 import { GameFrame } from "../components/GameFrame";
 import { Leaderboard } from "../components/Leaderboard";
+import { utcDateString } from "../lib/daily";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
 import { exitFullscreenAndUnlock } from "../lib/orientation";
 import { analytics } from "../lib/analytics";
 
 export interface PlayProps {
   game: GameMeta;
+  mode: "normal" | "daily";
   onBack: () => void;
 }
 
-export function Play({ game, onBack }: PlayProps) {
+export function Play({ game, mode, onBack }: PlayProps) {
   const [result, setResult] = useState<OverPayload | null>(null);
   const [playKey, setPlayKey] = useState(0);
 
   useEffect(() => {
-    analytics.track("game_open", { gameId: game.slug });
-  }, [game.slug]);
+    analytics.track("game_open", { gameId: game.slug, mode });
+  }, [game.slug, mode]);
 
   const replay = (): void => {
-    analytics.track("game_replay", { gameId: game.slug });
+    analytics.track("game_replay", { gameId: game.slug, mode });
     setResult(null);
     setPlayKey((key) => key + 1);
   };
@@ -37,7 +39,10 @@ export function Play({ game, onBack }: PlayProps) {
         <button type="button" className="ghost" onClick={exit}>
           ← 返回详情
         </button>
-        <h1>{game.title}</h1>
+        <h1>
+          {game.title}
+          {mode === "daily" ? " · 每日挑战" : ""}
+        </h1>
       </div>
 
       <GameFrame
@@ -46,6 +51,7 @@ export function Play({ game, onBack }: PlayProps) {
         src={game.url}
         title={game.title}
         orientation={game.orientation}
+        mode={mode}
         onExit={exit}
         onOver={setResult}
       />
@@ -76,6 +82,8 @@ export function Play({ game, onBack }: PlayProps) {
         <Leaderboard
           gameId={game.slug}
           inputModes={game.inputModes}
+          mode={mode}
+          date={mode === "daily" ? utcDateString() : undefined}
           refreshKey={result.score}
         />
       )}

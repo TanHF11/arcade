@@ -20,15 +20,26 @@ describe("parseRoute", () => {
     expect(parseRoute("#/play/neon-dodge")).toEqual({
       name: "play",
       slug: "neon-dodge",
+      daily: false,
+    });
+  });
+
+  it("parses a daily play route", () => {
+    expect(parseRoute("#/play/neon-dodge/daily")).toEqual({
+      name: "play",
+      slug: "neon-dodge",
+      daily: true,
     });
   });
 
   it("round-trips through routeToHash", () => {
     const detail = { name: "detail" as const, slug: "neon-dodge" };
-    const play = { name: "play" as const, slug: "neon-dodge" };
+    const play = { name: "play" as const, slug: "neon-dodge", daily: false };
+    const daily = { name: "play" as const, slug: "neon-dodge", daily: true };
 
     expect(parseRoute(routeToHash(detail))).toEqual(detail);
     expect(parseRoute(routeToHash(play))).toEqual(play);
+    expect(parseRoute(routeToHash(daily))).toEqual(daily);
     expect(parseRoute(routeToHash({ name: "lobby" }))).toEqual({ name: "lobby" });
   });
 });

@@ -20,6 +20,8 @@ import {
   type WatchdogState,
 } from "../lib/watchdog";
 import { analytics } from "../lib/analytics";
+import { fetchCloudSave, putCloudSave } from "../lib/cloudSave";
+import { getDeviceId } from "../lib/device";
 import { createRun, submitScore, type RunTicket } from "../lib/leaderboard";
 import {
   enterFullscreenWithOrientation,
@@ -36,6 +38,8 @@ export interface GameFrameProps {
   title: string;
   /** 游戏画面方向，全屏时尝试锁定。 */
   orientation?: GameOrientation;
+  /** 普通局或每日挑战。 */
+  mode?: "normal" | "daily";
   loadTimeoutMs?: number;
   heartbeatTimeoutMs?: number;
   onReady?: (capabilities: Capabilities) => void;
@@ -63,6 +67,7 @@ export function GameFrame({
   src,
   title,
   orientation = "landscape",
+  mode = "normal",
   loadTimeoutMs = 10_000,
   heartbeatTimeoutMs = 10_000,
   onReady,
@@ -87,6 +92,7 @@ export function GameFrame({
   }, [onReady, onOver, onExit]);
 
   const activeRunId = useRef<string | null>(null);
+  const cloudSaveUpdatedAt = useRef<number | null>(null);
 
   const config: WatchdogConfig = useMemo(
     () => ({ loadTimeoutMs, heartbeatTimeoutMs }),
@@ -115,6 +121,7 @@ export function GameFrame({
     setMessageCount(0);
     setSlow(false);
     activeRunId.current = null;
+    cloudSaveUpdatedAt.current = null;
     setReloadKey((key) => key + 1);
   }, []);
 
@@ -168,20 +175,35 @@ export function GameFrame({
         const fallbackSeed = Math.floor(Math.random() * 0xffffffff);
         let ticket: RunTicket | null = null;
         try {
-          ticket = await createRun(gameId, "normal");
+          ticket = await createRun(gameId, mode);
         } catch {
           ticket = null;
         }
         activeRunId.current = ticket?.runId ?? null;
 
+        const localSave = saveStore.load(gameId, "default");
+        let initialSave = localSave;
+        const cloudSave = await fetchCloudSave(gameId, "default");
+        if (cloudSave !== null) {
+          initialSave = {
+            slot: cloudSave.slot,
+            schemaVersion: cloudSave.schemaVersion,
+            data: cloudSave.data,
+            updatedAt: cloudSave.updatedAt,
+          };
+          cloudSaveUpdatedAt.current = cloudSave.updatedAt;
+        } else {
+          cloudSaveUpdatedAt.current = null;
+        }
+
         const payload: InitPayload = {
           runId: ticket?.runId ?? crypto.randomUUID(),
           runToken: ticket?.runToken ?? "dev-token",
-          mode: "normal",
+          mode,
           seed: ticket?.seed ?? fallbackSeed,
           player: { id: "guest", nickname: "游客", isGuest: true },
           inputMap: DEFAULT_INPUT_MAP,
-          save: saveStore.load(gameId, "default"),
+          save: initialSave,
           config: {
             locale: navigator.language,
             reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -250,29 +272,64 @@ export function GameFrame({
         })().catch(() => undefined);
       }),
       bridge.on("game:save", (payload, envelope) => {
-        const result = saveStore.save(
-          gameId,
-          payload.slot,
-          payload.schemaVersion,
-          payload.data,
-        );
-        analytics.track("game_save", {
-          gameId,
-          slot: payload.slot,
-          ok: result.ok,
-        });
+        void (async () => {
+          const local = saveStore.save(
+            gameId,
+            payload.slot,
+            payload.schemaVersion,
+            payload.data,
+          );
 
-        if (result.ok) {
-          bridge.respond(envelope, "host:save:ok", {
-            slot: result.save.slot,
-            updatedAt: result.save.updatedAt,
+          const cloud = await putCloudSave(gameId, {
+            slot: payload.slot,
+            schemaVersion: payload.schemaVersion,
+            data: payload.data,
+            expectedUpdatedAt: cloudSaveUpdatedAt.current,
+            deviceId: getDeviceId(),
           });
-        } else {
-          bridge.respond(envelope, "host:save:error", {
-            code: result.error,
-            message: "存档写入失败",
+
+          if (cloud !== null) {
+            analytics.track("game_save", {
+              gameId,
+              slot: payload.slot,
+              ok: cloud.ok,
+              target: "cloud",
+            });
+
+            if (cloud.ok) {
+              cloudSaveUpdatedAt.current = cloud.save.updatedAt;
+              bridge.respond(envelope, "host:save:ok", {
+                slot: cloud.save.slot,
+                updatedAt: cloud.save.updatedAt,
+              });
+            } else {
+              bridge.respond(envelope, "host:save:error", {
+                code: cloud.reason,
+                message: "云存档写入失败",
+              });
+            }
+            return;
+          }
+
+          analytics.track("game_save", {
+            gameId,
+            slot: payload.slot,
+            ok: local.ok,
+            target: "local",
           });
-        }
+
+          if (local.ok) {
+            bridge.respond(envelope, "host:save:ok", {
+              slot: local.save.slot,
+              updatedAt: local.save.updatedAt,
+            });
+          } else {
+            bridge.respond(envelope, "host:save:error", {
+              code: local.error,
+              message: "存档写入失败",
+            });
+          }
+        })().catch(() => undefined);
       }),
       bridge.on("game:heartbeat", () =>
         setState((prev) => markHeartbeat(prev, Date.now())),
@@ -294,7 +351,7 @@ export function GameFrame({
       }
       bridge.stop();
     };
-  }, [gameId, gameOrigin, sameOrigin, reloadKey]);
+  }, [gameId, gameOrigin, sameOrigin, reloadKey, mode]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {

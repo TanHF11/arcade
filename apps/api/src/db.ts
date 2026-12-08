@@ -35,7 +35,9 @@ export function openDatabase(path: string): DatabaseSyncType {
       input_mode TEXT NOT NULL,
       score INTEGER NOT NULL,
       duration_ms INTEGER NOT NULL,
-      created_at INTEGER NOT NULL
+      created_at INTEGER NOT NULL,
+      mode TEXT NOT NULL DEFAULT 'normal',
+      seed INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE INDEX IF NOT EXISTS idx_scores_board
@@ -56,7 +58,52 @@ export function openDatabase(path: string): DatabaseSyncType {
       created_at INTEGER NOT NULL,
       expires_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS saves (
+      user_id TEXT NOT NULL,
+      game_id TEXT NOT NULL,
+      slot TEXT NOT NULL,
+      schema_version INTEGER NOT NULL,
+      data TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      device_id TEXT,
+      PRIMARY KEY (user_id, game_id, slot)
+    );
+
+    CREATE TABLE IF NOT EXISTS save_backups (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT NOT NULL,
+      game_id TEXT NOT NULL,
+      slot TEXT NOT NULL,
+      schema_version INTEGER NOT NULL,
+      data TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+  `);
+
+  // 兼容旧库：补齐每日挑战所需列。
+  ensureColumn(db, "scores", "mode", "mode TEXT NOT NULL DEFAULT 'normal'");
+  ensureColumn(db, "scores", "seed", "seed INTEGER NOT NULL DEFAULT 0");
+
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_scores_daily
+      ON scores (game_id, mode, seed, input_mode, score DESC, created_at ASC);
   `);
 
   return db;
+}
+
+function ensureColumn(
+  db: DatabaseSyncType,
+  table: string,
+  column: string,
+  definition: string,
+): void {
+  const columns = db
+    .prepare(`PRAGMA table_info(${table})`)
+    .all() as unknown as Array<{ name: string }>;
+
+  if (!columns.some((item) => item.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${definition}`);
+  }
 }

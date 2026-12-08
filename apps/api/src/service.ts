@@ -54,7 +54,26 @@ export interface LeaderboardEntry {
 export interface LeaderboardQuery {
   gameId: string;
   inputMode?: InputMode;
+  /** 普通榜或每日挑战榜。 */
+  mode?: "normal" | "daily";
+  /** 每日挑战的 UTC 日期（YYYY-MM-DD），默认今天。 */
+  date?: string;
   limit?: number;
+}
+
+/** 每日挑战种子：由 UTC 日期 + gameId 决定，客户端不可自选。 */
+export function dailySeed(gameId: string, date: string): number {
+  let hash = 2166136261;
+  const text = `${date}:${gameId}`;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+export function utcDateString(now: number): string {
+  return new Date(now).toISOString().slice(0, 10);
 }
 
 export interface LeaderboardServiceOptions {
@@ -74,6 +93,7 @@ interface RunRow {
   game_id: string;
   token: string;
   seed: number;
+  mode: string;
   created_at: number;
   used_at: number | null;
 }
@@ -109,7 +129,10 @@ export class LeaderboardService {
     const now = input.now ?? Date.now();
     const runId = randomUUID();
     const runToken = randomUUID();
-    const seed = randomInt(0, 0x1_0000_0000);
+    const seed =
+      input.mode === "daily"
+        ? dailySeed(input.gameId, utcDateString(now))
+        : randomInt(0, 0x1_0000_0000);
 
     this.db
       .prepare(
@@ -139,7 +162,7 @@ export class LeaderboardService {
 
     const run = this.db
       .prepare(
-        "SELECT id, game_id, token, seed, created_at, used_at FROM runs WHERE id = ?",
+        "SELECT id, game_id, token, seed, mode, created_at, used_at FROM runs WHERE id = ?",
       )
       .get(input.runId) as RunRow | undefined;
 
@@ -172,7 +195,7 @@ export class LeaderboardService {
 
     this.db
       .prepare(
-        "INSERT INTO scores (run_id, game_id, input_mode, score, duration_ms, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO scores (run_id, game_id, input_mode, score, duration_ms, created_at, mode, seed) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .run(
         input.runId,
@@ -181,6 +204,8 @@ export class LeaderboardService {
         input.score,
         input.durationMs,
         now,
+        run.mode,
+        run.seed,
       );
 
     const better = this.db
@@ -196,19 +221,41 @@ export class LeaderboardService {
 
   leaderboard(query: LeaderboardQuery): LeaderboardEntry[] {
     const limit = Math.min(Math.max(Math.trunc(query.limit ?? 10), 1), 50);
+    const mode = query.mode ?? "normal";
 
-    const rows =
-      query.inputMode === undefined
-        ? this.db
-            .prepare(
-              "SELECT score, input_mode, created_at FROM scores WHERE game_id = ? ORDER BY score DESC, created_at ASC LIMIT ?",
-            )
-            .all(query.gameId, limit)
-        : this.db
-            .prepare(
-              "SELECT score, input_mode, created_at FROM scores WHERE game_id = ? AND input_mode = ? ORDER BY score DESC, created_at ASC LIMIT ?",
-            )
-            .all(query.gameId, query.inputMode, limit);
+    let rows: unknown[];
+
+    if (mode === "daily") {
+      const seed = dailySeed(
+        query.gameId,
+        query.date ?? utcDateString(Date.now()),
+      );
+      rows =
+        query.inputMode === undefined
+          ? this.db
+              .prepare(
+                "SELECT score, input_mode, created_at FROM scores WHERE game_id = ? AND mode = 'daily' AND seed = ? ORDER BY score DESC, created_at ASC LIMIT ?",
+              )
+              .all(query.gameId, seed, limit)
+          : this.db
+              .prepare(
+                "SELECT score, input_mode, created_at FROM scores WHERE game_id = ? AND mode = 'daily' AND seed = ? AND input_mode = ? ORDER BY score DESC, created_at ASC LIMIT ?",
+              )
+              .all(query.gameId, seed, query.inputMode, limit);
+    } else {
+      rows =
+        query.inputMode === undefined
+          ? this.db
+              .prepare(
+                "SELECT score, input_mode, created_at FROM scores WHERE game_id = ? AND mode = 'normal' ORDER BY score DESC, created_at ASC LIMIT ?",
+              )
+              .all(query.gameId, limit)
+          : this.db
+              .prepare(
+                "SELECT score, input_mode, created_at FROM scores WHERE game_id = ? AND mode = 'normal' AND input_mode = ? ORDER BY score DESC, created_at ASC LIMIT ?",
+              )
+              .all(query.gameId, query.inputMode, limit);
+    }
 
     return rows.map((row, index) => {
       const record = row as unknown as ScoreRow;

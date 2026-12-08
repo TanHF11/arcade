@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { openDatabase } from "./db.ts";
-import { LeaderboardService, type InputMode } from "./service.ts";
+import {
+  LeaderboardService,
+  dailySeed,
+  utcDateString,
+  type InputMode,
+} from "./service.ts";
 
 function createService() {
   return new LeaderboardService(openDatabase(":memory:"));
@@ -165,5 +170,68 @@ describe("LeaderboardService", () => {
 
     expect(service.leaderboard({ gameId: "demo", limit: 2 })).toHaveLength(2);
     expect(service.leaderboard({ gameId: "demo", limit: 0 })).toHaveLength(1);
+  });
+
+  it("derives a stable daily seed from UTC date and game", () => {
+    const now = Date.UTC(2026, 0, 15, 12, 0, 0);
+    expect(utcDateString(now)).toBe("2026-01-15");
+    expect(dailySeed("demo", "2026-01-15")).toBe(
+      dailySeed("demo", "2026-01-15"),
+    );
+    expect(dailySeed("demo", "2026-01-15")).not.toBe(
+      dailySeed("demo", "2026-01-16"),
+    );
+  });
+
+  it("uses the daily seed for daily runs", () => {
+    const service = createService();
+    const now = Date.UTC(2026, 0, 15, 12, 0, 0);
+    const run = service.createRun({ gameId: "demo", mode: "daily", now });
+
+    expect(run.seed).toBe(dailySeed("demo", "2026-01-15"));
+  });
+
+  it("isolates daily leaderboards by date and mode", () => {
+    const service = createService();
+    const dayOne = Date.UTC(2026, 0, 15, 12, 0, 0);
+    const dayTwo = Date.UTC(2026, 0, 16, 12, 0, 0);
+
+    const submitDaily = (now: number, score: number): void => {
+      const run = service.createRun({ gameId: "demo", mode: "daily", now });
+      const result = service.submitScore({
+        runId: run.runId,
+        runToken: run.runToken,
+        score,
+        durationMs: 10_000,
+        inputMode: "keyboard",
+        now: now + 1,
+      });
+      expect(result.ok).toBe(true);
+    };
+
+    submitDaily(dayOne, 100);
+    submitDaily(dayTwo, 200);
+
+    expect(
+      service.leaderboard({
+        gameId: "demo",
+        mode: "daily",
+        date: "2026-01-15",
+      }).map((entry) => entry.score),
+    ).toEqual([100]);
+
+    expect(
+      service.leaderboard({
+        gameId: "demo",
+        mode: "daily",
+        date: "2026-01-16",
+      }).map((entry) => entry.score),
+    ).toEqual([200]);
+
+    expect(
+      service.leaderboard({ gameId: "demo", mode: "daily", date: "2026-01-17" }),
+    ).toHaveLength(0);
+
+    expect(service.leaderboard({ gameId: "demo", mode: "normal" })).toHaveLength(0);
   });
 });

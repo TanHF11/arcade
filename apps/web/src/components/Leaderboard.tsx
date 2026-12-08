@@ -11,12 +11,24 @@ import {
 export interface LeaderboardProps {
   gameId: string;
   inputModes: InputMode[];
+  /** 普通榜或每日挑战榜。 */
+  mode?: "normal" | "daily";
+  /** 每日挑战的 UTC 日期。 */
+  date?: string;
   /** 变化时重新拉取（例如完成一局后）。 */
   refreshKey?: number;
 }
 
-export function Leaderboard({ gameId, inputModes, refreshKey = 0 }: LeaderboardProps) {
-  const [mode, setMode] = useState<InputMode>(inputModes[0] ?? "keyboard");
+export function Leaderboard({
+  gameId,
+  inputModes,
+  mode = "normal",
+  date,
+  refreshKey = 0,
+}: LeaderboardProps) {
+  const [inputMode, setInputMode] = useState<InputMode>(
+    inputModes[0] ?? "keyboard",
+  );
   const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -28,7 +40,10 @@ export function Leaderboard({ gameId, inputModes, refreshKey = 0 }: LeaderboardP
     let cancelled = false;
     setLoading(true);
 
-    void fetchLeaderboard(gameId, mode, 10).then((result) => {
+    void fetchLeaderboard(gameId, inputMode, 10, {
+      mode,
+      date,
+    }).then((result) => {
       if (!cancelled) {
         setEntries(result);
         setLoading(false);
@@ -38,7 +53,7 @@ export function Leaderboard({ gameId, inputModes, refreshKey = 0 }: LeaderboardP
     return () => {
       cancelled = true;
     };
-  }, [gameId, mode, refreshKey]);
+  }, [gameId, inputMode, mode, date, refreshKey]);
 
   if (!leaderboardEnabled) {
     return <p className="leaderboard__hint">排行榜未配置（本地模式）。</p>;
@@ -47,15 +62,15 @@ export function Leaderboard({ gameId, inputModes, refreshKey = 0 }: LeaderboardP
   return (
     <section className="leaderboard">
       <div className="leaderboard__head">
-        <h2>排行榜</h2>
+        <h2>{mode === "daily" ? "每日挑战榜" : "排行榜"}</h2>
         <div className="tag-filter" role="group" aria-label="输入方式">
           {inputModes.map((item) => (
             <button
               key={item}
               type="button"
-              className={`tag-chip ${mode === item ? "tag-chip--active" : ""}`}
-              aria-pressed={mode === item}
-              onClick={() => setMode(item)}
+              className={`tag-chip ${inputMode === item ? "tag-chip--active" : ""}`}
+              aria-pressed={inputMode === item}
+              onClick={() => setInputMode(item)}
             >
               {INPUT_MODE_LABEL[item]}
             </button>
@@ -68,7 +83,9 @@ export function Leaderboard({ gameId, inputModes, refreshKey = 0 }: LeaderboardP
       ) : entries === null ? (
         <p className="leaderboard__hint">排行榜暂不可用（确认 `npm run dev:api` 已启动）。</p>
       ) : entries.length === 0 ? (
-        <p className="leaderboard__hint">还没有成绩，来打一局。</p>
+        <p className="leaderboard__hint">
+          {mode === "daily" ? "今天还没有挑战成绩。" : "还没有成绩，来打一局。"}
+        </p>
       ) : (
         <ol className="leaderboard__list">
           {entries.map((entry) => (

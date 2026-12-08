@@ -3,9 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 export type Route =
   | { name: "lobby" }
   | { name: "detail"; slug: string }
-  | { name: "play"; slug: string };
+  | { name: "play"; slug: string; daily: boolean };
 
-/** 解析 `#/games/:slug`、`#/play/:slug`，其余一律回到大厅。 */
+/** 解析 `#/games/:slug`、`#/play/:slug[/daily]`，其余一律回到大厅。 */
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, "").replace(/^\/+/, "");
   const parts = path.split("/").filter((part) => part.length > 0);
@@ -14,7 +14,7 @@ export function parseRoute(hash: string): Route {
     return { name: "detail", slug: parts[1] };
   }
   if (parts[0] === "play" && parts[1] !== undefined) {
-    return { name: "play", slug: parts[1] };
+    return { name: "play", slug: parts[1], daily: parts[2] === "daily" };
   }
   return { name: "lobby" };
 }
@@ -24,7 +24,7 @@ export function routeToHash(route: Route): string {
     case "detail":
       return `#/games/${route.slug}`;
     case "play":
-      return `#/play/${route.slug}`;
+      return `#/play/${route.slug}${route.daily ? "/daily" : ""}`;
     case "lobby":
       return "#/";
   }

@@ -113,9 +113,16 @@ export async function fetchLeaderboard(
   gameId: string,
   inputMode: InputMode,
   limit = 10,
+  options: { mode?: "normal" | "daily"; date?: string } = {},
 ): Promise<LeaderboardEntry[] | null> {
   return withTimeout(async (signal) => {
     const params = new URLSearchParams({ inputMode, limit: String(limit) });
+    if (options.mode !== undefined) {
+      params.set("mode", options.mode);
+    }
+    if (options.date !== undefined) {
+      params.set("date", options.date);
+    }
     const response = await fetch(
       `${base}/leaderboards/${encodeURIComponent(gameId)}?${params.toString()}`,
       { signal },

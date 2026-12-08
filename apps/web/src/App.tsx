@@ -48,14 +48,19 @@ function RoutedContent() {
     return (
       <GameDetail
         game={game}
-        onPlay={() => navigate({ name: "play", slug: game.slug })}
+        onPlay={() => navigate({ name: "play", slug: game.slug, daily: false })}
+        onDaily={() => navigate({ name: "play", slug: game.slug, daily: true })}
         onBack={() => navigate({ name: "lobby" })}
       />
     );
   }
 
   return (
-    <Play game={game} onBack={() => navigate({ name: "detail", slug: game.slug })} />
+    <Play
+      game={game}
+      mode={route.daily ? "daily" : "normal"}
+      onBack={() => navigate({ name: "detail", slug: game.slug })}
+    />
   );
 }
 

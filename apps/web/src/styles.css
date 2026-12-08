@@ -640,6 +640,30 @@ button:hover {
   background: var(--panel);
 }
 
+.daily-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 24px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1b2333, var(--panel));
+}
+
+.daily-card h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.daily-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .leaderboard__head {
   display: flex;
   flex-wrap: wrap;

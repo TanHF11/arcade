@@ -86,7 +86,9 @@ npm run dev:api
 已提供接口：
 
 - `POST /auth/guest`、`POST /auth/register`、`POST /auth/login`、`POST /auth/logout`、`GET /auth/me`
-- `POST /runs`、`POST /scores`、`GET /leaderboards/:gameId`
+- `GET /saves/:gameId`、`PUT /saves/:gameId`、`DELETE /saves/:gameId`（云存档，需登录）
+- `POST /runs`（`mode=daily` 时由服务端按 UTC 日期生成种子）、`POST /scores`
+- `GET /leaderboards/:gameId?mode=normal|daily&date=YYYY-MM-DD`
 - `GET /health`
 
 生产构建前端时指定 API 地址：

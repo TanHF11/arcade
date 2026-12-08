@@ -1,20 +1,29 @@
 import { Leaderboard } from "../components/Leaderboard";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
+import { utcDateString } from "../lib/daily";
 import { enterFullscreenWithOrientation, prefersCoarsePointer } from "../lib/orientation";
 
 export interface GameDetailProps {
   game: GameMeta;
   onPlay: () => void;
+  onDaily: () => void;
   onBack: () => void;
 }
 
-export function GameDetail({ game, onPlay, onBack }: GameDetailProps) {
+export function GameDetail({ game, onPlay, onDaily, onBack }: GameDetailProps) {
   const start = (): void => {
     // 在用户手势内请求全屏并锁定方向；不支持时由容器给出横屏提示。
     if (prefersCoarsePointer()) {
       void enterFullscreenWithOrientation(game.orientation);
     }
     onPlay();
+  };
+
+  const startDaily = (): void => {
+    if (prefersCoarsePointer()) {
+      void enterFullscreenWithOrientation(game.orientation);
+    }
+    onDaily();
   };
 
   return (
@@ -71,6 +80,18 @@ export function GameDetail({ game, onPlay, onBack }: GameDetailProps) {
           </li>
         ))}
       </ul>
+
+      <section className="daily-card">
+        <div>
+          <h2>每日挑战</h2>
+          <p>
+            固定种子 · {utcDateString()}（UTC）· 同日成绩可比
+          </p>
+        </div>
+        <button type="button" className="primary" onClick={startDaily}>
+          开始挑战
+        </button>
+      </section>
 
       <Leaderboard gameId={game.slug} inputModes={game.inputModes} />
 
