@@ -2292,3 +2292,210 @@ html[data-tv="true"] .game-card {
 .settings-toggles input {
   accent-color: var(--accent);
 }
+
+/* ── 手机手柄 ── */
+.phone-controller {
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.phone-controller__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.phone-controller__head h2 {
+  margin: 4px 0;
+}
+
+.phone-controller__head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.phone-controller__body {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.phone-controller__qr {
+  width: 180px;
+  height: 180px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.phone-controller__info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+  flex: 1;
+}
+
+.phone-controller__code {
+  font-family: ui-monospace, monospace;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.phone-controller__info p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.phone-controller__info code {
+  word-break: break-all;
+  font-size: 12px;
+}
+
+.phone-controller__info button {
+  align-self: flex-start;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.controller-page {
+  max-width: 760px;
+  min-height: 80vh;
+  padding: 16px 0 40px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.controller-head {
+  text-align: center;
+}
+
+.controller-head h1 {
+  margin: 4px 0;
+}
+
+.controller-head p {
+  margin: 4px 0;
+  color: var(--muted);
+}
+
+.controller-code {
+  font-family: ui-monospace, monospace;
+  font-size: 28px;
+  letter-spacing: 0.2em;
+  color: var(--accent) !important;
+}
+
+.controller-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  margin-top: 24px;
+}
+
+.controller-dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.controller-dpad__row {
+  display: flex;
+  gap: 8px;
+}
+
+.controller-btn {
+  min-width: 72px;
+  min-height: 64px;
+  padding: 0 16px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: #111827;
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.controller-btn:active {
+  border-color: var(--accent);
+  background: #12302c;
+  transform: scale(0.97);
+}
+
+.controller-btn--up {
+  width: 96px;
+}
+
+.controller-dpad__row .controller-btn {
+  width: 96px;
+  height: 72px;
+}
+
+.controller-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(100px, 1fr));
+  gap: 12px;
+  width: min(520px, 100%);
+}
+
+.controller-btn--jump {
+  border-color: #5eead4;
+  color: #5eead4;
+  min-height: 96px;
+  border-radius: 50%;
+}
+
+.controller-btn--attack {
+  border-color: #facc15;
+  color: #facc15;
+  min-height: 96px;
+  border-radius: 50%;
+}
+
+.controller-btn--restart {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.controller-hint {
+  margin-top: 24px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .phone-controller__body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .phone-controller__qr {
+    align-self: center;
+  }
+
+  .controller-actions {
+    grid-template-columns: 1fr;
+  }
+}

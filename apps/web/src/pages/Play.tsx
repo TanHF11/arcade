@@ -1,5 +1,7 @@
 import type { OverPayload } from "@arcade/bridge";
-import { useEffect, useState } from "react";
+import { DEFAULT_INPUT_MAP } from "@arcade/input";
+import type { ActionName } from "@arcade/shared";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import { GameFrame } from "../components/GameFrame";
 import { Danmaku } from "../components/Danmaku";
@@ -9,6 +11,13 @@ import { utcDateString } from "../lib/daily";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
 import { exitFullscreenAndUnlock } from "../lib/orientation";
 import { analytics } from "../lib/analytics";
+import { apiEnabled } from "../lib/api";
+
+const PhoneController = lazy(() =>
+  import("../components/PhoneController").then((module) => ({
+    default: module.PhoneController,
+  })),
+);
 
 export interface PlayProps {
   game: GameMeta;
@@ -20,6 +29,7 @@ export function Play({ game, mode, onBack }: PlayProps) {
   const [result, setResult] = useState<OverPayload | null>(null);
   const [rank, setRank] = useState<number | null>(null);
   const [playKey, setPlayKey] = useState(0);
+  const [showController, setShowController] = useState(false);
 
   useEffect(() => {
     analytics.track("game_open", { gameId: game.slug, mode });
@@ -37,6 +47,21 @@ export function Play({ game, mode, onBack }: PlayProps) {
     onBack();
   };
 
+  const controllerAction = (action: ActionName, phase: "down" | "up"): void => {
+    const code = DEFAULT_INPUT_MAP.actions[action]?.keys?.[0];
+    const iframe = document.querySelector<HTMLIFrameElement>(".game-frame__iframe");
+    if (code === undefined || iframe === null || iframe.contentWindow === null) {
+      return;
+    }
+    iframe.contentWindow.dispatchEvent(
+      new KeyboardEvent(phase === "down" ? "keydown" : "keyup", {
+        code,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  };
+
   return (
     <section className="play">
       <div className="play__head">
@@ -47,7 +72,24 @@ export function Play({ game, mode, onBack }: PlayProps) {
           {game.title}
           {mode === "daily" ? " · 每日挑战" : ""}
         </h1>
+        {apiEnabled && (
+          <button
+            type="button"
+            onClick={() => setShowController((visible) => !visible)}
+          >
+            手机手柄
+          </button>
+        )}
       </div>
+
+      {showController && (
+        <Suspense fallback={<p className="leaderboard__hint">加载手机手柄…</p>}>
+          <PhoneController
+            onAction={controllerAction}
+            onClose={() => setShowController(false)}
+          />
+        </Suspense>
+      )}
 
       <GameFrame
         key={playKey}

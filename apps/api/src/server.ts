@@ -10,6 +10,7 @@ import {
 import type { AuthReason, AuthService } from "./auth.js";
 import type { ActivitiesService, ActivityRule } from "./activities.js";
 import type { CloudSaveService } from "./cloudSave.js";
+import type { ControllerService } from "./controller.js";
 import type { DanmakuService } from "./danmaku.js";
 import type { FriendsService } from "./friends.js";
 import type { GuildService } from "./guild.js";
@@ -36,6 +37,7 @@ export interface ApiServerOptions {
   guilds: GuildService;
   danmaku: DanmakuService;
   relayChallenges: RelayService;
+  controllers: ControllerService;
   adminToken?: string;
   allowedOrigins: readonly string[];
   rateLimiter?: RateLimiter;
@@ -622,6 +624,79 @@ async function handle(
               : 400;
         sendJson(response, status, result);
       }
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/controller/sessions") {
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      sendJson(response, 201, { ok: true, ...options.controllers.create() });
+      return;
+    }
+
+    const controllerJoin = /^\/controller\/sessions\/([A-Z0-9]{4,10})\/join$/.exec(
+      url.pathname,
+    );
+    if (request.method === "POST" && controllerJoin !== null) {
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const result = options.controllers.join(controllerJoin[1] ?? "");
+      if (result === null) {
+        sendJson(response, 404, { ok: false, reason: "NOT_FOUND" });
+      } else {
+        sendJson(response, 200, { ok: true, ...result });
+      }
+      return;
+    }
+
+    const controllerActions = /^\/controller\/sessions\/([A-Z0-9]{4,10})\/actions$/.exec(
+      url.pathname,
+    );
+    if (controllerActions !== null) {
+      const code = controllerActions[1] ?? "";
+      if (request.method === "POST") {
+        if (isRateLimited(request, response, options)) {
+          return;
+        }
+        const body = await readJson(request);
+        if (!isRecord(body) || typeof body.token !== "string") {
+          sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+          return;
+        }
+        const result = options.controllers.push(code, body.token, body.actions);
+        sendJson(response, result.ok ? 200 : result.reason === "NOT_FOUND" ? 404 : 403, result);
+        return;
+      }
+      if (request.method === "GET") {
+        const token = url.searchParams.get("token") ?? "";
+        const after = Number.parseInt(url.searchParams.get("after") ?? "0", 10);
+        const result = options.controllers.pull(
+          code,
+          token,
+          Number.isFinite(after) ? after : 0,
+        );
+        if (result === null) {
+          sendJson(response, 403, { ok: false, reason: "FORBIDDEN" });
+        } else {
+          sendJson(response, 200, { ok: true, ...result });
+        }
+        return;
+      }
+    }
+
+    const controllerClose = /^\/controller\/sessions\/([A-Z0-9]{4,10})\/close$/.exec(
+      url.pathname,
+    );
+    if (request.method === "POST" && controllerClose !== null) {
+      const body = await readJson(request);
+      const token = isRecord(body) && typeof body.token === "string" ? body.token : "";
+      const closed = options.controllers.close(
+        controllerClose[1] ?? "",
+        token,
+      );
+      sendJson(response, closed ? 200 : 403, { ok: closed });
       return;
     }
 

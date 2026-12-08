@@ -14,6 +14,7 @@ import { AuthPage } from "./pages/AuthPage";
 import { FriendsPage } from "./pages/FriendsPage";
 import { GuildPage } from "./pages/GuildPage";
 import { PartyPage } from "./pages/PartyPage";
+import { ControllerPage } from "./pages/ControllerPage";
 import { Lobby } from "./pages/Lobby";
 import { PassportPage } from "./pages/PassportPage";
 import { Play } from "./pages/Play";
@@ -88,6 +89,15 @@ function RoutedContent() {
 
   if (route.name === "party") {
     return <PartyPage onBack={() => navigate({ name: "lobby" })} />;
+  }
+
+  if (route.name === "controller") {
+    return (
+      <ControllerPage
+        code={route.code}
+        onExit={() => navigate({ name: "lobby" })}
+      />
+    );
   }
 
   const game = findGame(route.slug);

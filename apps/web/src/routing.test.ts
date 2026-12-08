@@ -71,6 +71,13 @@ describe("parseRoute", () => {
     expect(parseRoute("#/party")).toEqual({ name: "party" });
   });
 
+  it("parses the phone controller route", () => {
+    expect(parseRoute("#/controller/ABC123")).toEqual({
+      name: "controller",
+      code: "ABC123",
+    });
+  });
+
   it("round-trips through routeToHash", () => {
     const detail = { name: "detail" as const, slug: "neon-dodge" };
     const play = { name: "play" as const, slug: "neon-dodge", daily: false };
