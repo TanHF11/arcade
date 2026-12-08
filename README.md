@@ -58,7 +58,8 @@ npm run serve:site   # http://localhost:4173 预览
 ```
 
 - `SITE_BASE=/arcade/` 可把站点部署到子路径（GitHub Pages 项目站点）。
-- 线上 API：`https://43.138.129.217`（腾讯云 Lighthouse，Let's Encrypt IP 证书自动续期）。
+- 线上 API：`https://43.138.129.217/api`（同机站点）；GitHub Pages 使用 `https://43.138.129.217`。
+- 同机站点：`https://43.138.129.217/`。
 - GitHub Actions：`.github/workflows/ci.yml` 跑检查，`deploy.yml` 部署到 Pages。
 - 详细步骤与同源沙箱注意事项见 [DEPLOY.md](./DEPLOY.md)。
 

@@ -199,12 +199,11 @@ VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
 ### 当前部署
 
 - 主机：`43.138.129.217`（Ubuntu 26.04，2C2G）
-- API：`https://43.138.129.217`（根路径）或 `https://43.138.129.217/api`（同机站点）
-- 网站：`https://tanhf11.github.io/arcade/`
-- 同机站点：在服务器执行 `sudo bash apps/api/deploy/serve-site.sh 43.138.129.217` 后，可用 `https://43.138.129.217/` 访问，API 同时走 `/api`
-- 健康检查：`https://43.138.129.217/health` / `https://43.138.129.217/api/health`
+- 网站：`https://43.138.129.217/`（同机托管） + `https://tanhf11.github.io/arcade/`
+- API：`https://43.138.129.217/api`（推荐）；根路径 API 保留兼容 GitHub Pages
+- 健康检查：`https://43.138.129.217/api/health` / `https://43.138.129.217/health`
 - 服务：`arcade-api`（Node 24，仅监听 `127.0.0.1:8787`）、`caddy`（Let's Encrypt IP 证书自动续期）
-- 前端：`.github/workflows/deploy.yml` 的 `VITE_API_BASE` 已回退到该地址
+- 前端：GitHub Pages 使用根路径 API；同机站点使用同源 `/api`
 - 数据库：`/opt/arcade/data/arcade.db`
 
 > IP 证书为 Let's Encrypt `shortlived`，约 6 天有效；Caddy 会自动续期。若之后绑定域名，把 `VITE_API_BASE` 改成域名并重新部署前端即可。
@@ -235,6 +234,8 @@ sudo bash apps/api/deploy/serve-site.sh 43.138.129.217
 # 网站: https://43.138.129.217/
 # API:  https://43.138.129.217/api
 ```
+
+当前线上已执行该脚本：`https://43.138.129.217/` 是完整站点，`/api/health` 是 API；GitHub Pages 继续可用。
 
 脚本会构建静态站点到 `/opt/arcade-site`，Caddy 将 `/api/*` 反向代理到 `127.0.0.1:8787`，其余路径提供 SPA 静态文件；旧的根路径 API 仍保留，GitHub Pages 不受影响。
 
