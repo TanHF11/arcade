@@ -15,11 +15,13 @@
 npm install
 npm run dev        # 主站 http://localhost:5173
 npm run dev:api    # 排行榜 API http://localhost:8787
-npm run dev:game   # NEON DODGE http://localhost:5174
-npm run dev:paddle # PADDLE DUEL http://localhost:5175
+npm run dev:game     # NEON DODGE http://localhost:5174
+npm run dev:paddle   # PADDLE DUEL http://localhost:5175
+npm run dev:snake    # SNAKE http://localhost:5176
+npm run dev:breakout # BREAKOUT http://localhost:5177
 ```
 
-> 联调两款游戏时，需要分别启动 `dev:game` 和 `dev:paddle`；想用排行榜再加 `dev:api`。
+> 目前共 4 款游戏，联调时可分别启动对应的 dev 命令；想用排行榜再加 `dev:api`。
 >
 > 手机调试：开发服务器已开放局域网，手机访问 `http://<电脑局域网IP>:5173` 即可；游戏地址会自动使用同一 hostname。排行榜需要让 API 的 `CORS_ORIGINS` 包含该 origin。
 

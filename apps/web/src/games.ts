@@ -83,6 +83,40 @@ export const GAMES: GameMeta[] = [
       { action: "重新开始", keys: "R / 屏幕 R 键" },
     ],
   },
+  {
+    slug: "snake",
+    title: "SNAKE",
+    description:
+      "经典贪吃蛇：吃金币变长，撞墙或撞到自己结束。每吃一个 +10 分。",
+    tags: ["经典", "反应", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "2–5 分钟",
+    orientation: "landscape",
+    accent: "#4ade80",
+    url: resolveGameUrl("snake", 5176),
+    controls: [
+      { action: "转向", keys: "WASD / 方向键 / 左摇杆 / 屏幕方向键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "breakout",
+    title: "BREAKOUT",
+    description:
+      "左右移动挡板把球弹回去，击碎全部砖块获胜。掉球 3 次结束，每块砖 +50 分。",
+    tags: ["街机", "反应", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "2–4 分钟",
+    orientation: "landscape",
+    accent: "#f472b6",
+    url: resolveGameUrl("breakout", 5177),
+    controls: [
+      { action: "移动挡板", keys: "A / D、← / →、左摇杆 / 屏幕按钮" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
 ];
 
 export function findGame(slug: string): GameMeta | undefined {

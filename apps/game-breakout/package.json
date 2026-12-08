@@ -1,0 +1,20 @@
+{
+  "name": "@arcade/game-breakout",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@arcade/game-kit": "*",
+    "@arcade/game-runtime": "*",
+    "@arcade/input": "*"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}

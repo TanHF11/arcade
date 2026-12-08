@@ -28,6 +28,8 @@ dist-site/
   assets/...
   games/neon-dodge/     # NEON DODGE
   games/paddle-duel/    # PADDLE DUEL
+  games/snake/          # SNAKE
+  games/breakout/       # BREAKOUT
 ```
 
 ## GitHub Actions
