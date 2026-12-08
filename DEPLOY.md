@@ -113,6 +113,52 @@ VITE_LEADERBOARD_API=https://api.example.com npm run build:site
   - `CORS_ORIGINS`（逗号分隔，必须包含站点 origin，如 `https://tanhf11.github.io`）
 - 选型建议：Fly.io / Render / Railway + 持久卷；SQLite 单实例足够 M1。需要横向扩展时再换 Postgres。
 
+### 一键部署配置
+
+仓库已提供：
+
+| 文件 | 用途 |
+|---|---|
+| `apps/api/Dockerfile` | Node 24 + 构建 API 的多阶段镜像 |
+| `fly.toml` | Fly.io 配置（挂载 `/data` 持久卷） |
+| `render.yaml` | Render Blueprint（需要 Starter 计划才能挂磁盘） |
+| `docker-compose.yml` | 本地/任意 Docker 主机运行 |
+
+**Fly.io（推荐）**
+
+```bash
+fly auth login
+fly launch --no-deploy          # 使用现有 fly.toml
+fly volumes create arcade_data --size 1
+fly deploy
+```
+
+部署完成后 API 地址形如 `https://arcade-api.fly.dev`。
+
+**Render**
+
+把仓库连到 Render，选择 Blueprint（`render.yaml`）。免费实例不能挂持久磁盘，SQLite 会随重启丢失；需要持久化请用 Starter 计划。
+
+**任意 Docker 主机**
+
+```bash
+docker compose up -d --build
+```
+
+### 前端接入
+
+```bash
+# Windows PowerShell
+$env:VITE_API_BASE="https://arcade-api.fly.dev"; npm run build:site
+```
+
+```bash
+# bash
+VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
+```
+
+同时把站点 origin 加进 API 的 `CORS_ORIGINS`，否则浏览器会拦截账号/存档请求。
+
 ## 其他静态托管
 
 产物是纯静态站点，可直接部署到 Vercel / Netlify / Cloudflare Pages：

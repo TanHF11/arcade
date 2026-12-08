@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 
 import { AccountBar } from "./components/AccountBar";
 import { findGame } from "./games";
+import { AuthPage } from "./pages/AuthPage";
 import { Lobby } from "./pages/Lobby";
 import { Play } from "./pages/Play";
 import { useRoute } from "./routing";
@@ -24,6 +25,10 @@ function RoutedContent() {
 
   if (route.name === "lobby") {
     return <Lobby onOpen={(slug) => navigate({ name: "detail", slug })} />;
+  }
+
+  if (route.name === "auth") {
+    return <AuthPage mode={route.mode} onBack={() => navigate({ name: "lobby" })} />;
   }
 
   const game = findGame(route.slug);
@@ -65,11 +70,22 @@ function RoutedContent() {
 }
 
 export function App() {
+  const [, navigate] = useRoute();
+
   return (
     <main className="shell">
       <div className="topbar">
         <span className="brand">ARCADE</span>
-        <AccountBar />
+        <AccountBar
+          onAuth={(mode) => {
+            try {
+              sessionStorage.setItem("arcade.auth.return", window.location.hash || "#/");
+            } catch {
+              // ignore storage failures
+            }
+            navigate({ name: "auth", mode });
+          }}
+        />
       </div>
       <Suspense fallback={<p className="loading">加载中…</p>}>
         <RoutedContent />

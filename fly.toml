@@ -1,0 +1,26 @@
+app = "arcade-api"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "apps/api/Dockerfile"
+
+[env]
+  PORT = "8787"
+  DB_PATH = "/data/arcade.db"
+  CORS_ORIGINS = "https://tanhf11.github.io"
+
+[[mounts]]
+  source = "arcade_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

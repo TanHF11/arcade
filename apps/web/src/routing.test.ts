@@ -32,14 +32,24 @@ describe("parseRoute", () => {
     });
   });
 
+  it("parses auth routes", () => {
+    expect(parseRoute("#/auth")).toEqual({ name: "auth", mode: "login" });
+    expect(parseRoute("#/auth/register")).toEqual({
+      name: "auth",
+      mode: "register",
+    });
+  });
+
   it("round-trips through routeToHash", () => {
     const detail = { name: "detail" as const, slug: "neon-dodge" };
     const play = { name: "play" as const, slug: "neon-dodge", daily: false };
     const daily = { name: "play" as const, slug: "neon-dodge", daily: true };
+    const auth = { name: "auth" as const, mode: "register" as const };
 
     expect(parseRoute(routeToHash(detail))).toEqual(detail);
     expect(parseRoute(routeToHash(play))).toEqual(play);
     expect(parseRoute(routeToHash(daily))).toEqual(daily);
+    expect(parseRoute(routeToHash(auth))).toEqual(auth);
     expect(parseRoute(routeToHash({ name: "lobby" }))).toEqual({ name: "lobby" });
   });
 });

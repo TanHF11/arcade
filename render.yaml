@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: arcade-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./apps/api/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8787
+      - key: DB_PATH
+        value: /var/data/arcade.db
+      - key: CORS_ORIGINS
+        value: https://tanhf11.github.io
+    disk:
+      name: arcade-data
+      mountPath: /var/data
+      sizeGB: 1
