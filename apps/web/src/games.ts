@@ -117,6 +117,111 @@ export const GAMES: GameMeta[] = [
       { action: "重新开始", keys: "R / 屏幕 R 键" },
     ],
   },
+  {
+    slug: "breakout",
+    title: "BREAKOUT",
+    description:
+      "经典打砖块。移动挡板反弹小球，清空整面砖墙；漏球会损失生命。",
+    tags: ["经典", "街机", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "1–3 分钟",
+    orientation: "landscape",
+    accent: "#5eead4",
+    url: resolveGameUrl("breakout", 5178),
+    controls: [
+      { action: "移动挡板", keys: "← → / A D / 左摇杆 / 屏幕方向键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "2048",
+    title: "2048",
+    description:
+      "滑动数字方块，相同数字合并翻倍。拼出 2048，或尽量刷高分。",
+    tags: ["益智", "策略", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "2–5 分钟",
+    orientation: "landscape",
+    accent: "#fbbf24",
+    url: resolveGameUrl("2048", 5179),
+    controls: [
+      { action: "滑动", keys: "方向键 / WASD / 左摇杆 / 屏幕方向键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "memory",
+    title: "MEMORY",
+    description:
+      "翻开卡片记住位置，找出全部 8 对相同图案。步数越少分数越高。",
+    tags: ["益智", "记忆", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "1–3 分钟",
+    orientation: "landscape",
+    accent: "#a78bfa",
+    url: resolveGameUrl("memory", 5180),
+    controls: [
+      { action: "移动光标", keys: "方向键 / 左摇杆 / 屏幕方向键" },
+      { action: "翻牌", keys: "空格 / 手柄 A / 屏幕翻牌键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "simon",
+    title: "SIMON",
+    description:
+      "记住四色灯亮起的顺序并复现。每过一回合序列都会更长。",
+    tags: ["休闲", "记忆", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "1–3 分钟",
+    orientation: "landscape",
+    accent: "#f472b6",
+    url: resolveGameUrl("simon", 5181),
+    controls: [
+      { action: "复现序列", keys: "方向键 / 手柄方向键 / 屏幕方向键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "tetris",
+    title: "TETRIS",
+    description:
+      "旋转与堆叠方块，填满一整行即可消除。每消除 10 行速度提升。",
+    tags: ["经典", "益智", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "2–5 分钟",
+    orientation: "landscape",
+    accent: "#22d3ee",
+    url: resolveGameUrl("tetris", 5182),
+    controls: [
+      { action: "移动 / 旋转", keys: "← → 移动 · ↑ 旋转 · ↓ 加速" },
+      { action: "直落", keys: "空格 / 手柄 A / 屏幕直落键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "whack",
+    title: "WHACK",
+    description:
+      "60 秒打地鼠。移动光标敲击冒头的地鼠，连续命中有额外加分。",
+    tags: ["街机", "反应", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "1 分钟",
+    orientation: "landscape",
+    accent: "#fb923c",
+    url: resolveGameUrl("whack", 5183),
+    controls: [
+      { action: "移动光标", keys: "方向键 / 左摇杆 / 屏幕方向键" },
+      { action: "敲击", keys: "空格 / 手柄 A / 屏幕敲击键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
 ];
 
 export function findGame(slug: string): GameMeta | undefined {

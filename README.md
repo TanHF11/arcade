@@ -19,9 +19,17 @@ npm run dev:game   # NEON DODGE http://localhost:5174
 npm run dev:paddle # PADDLE DUEL http://localhost:5175
 npm run dev:snake  # SNAKE http://localhost:5176
 npm run dev:skyhop # SKY HOP http://localhost:5177
+npm run dev:breakout # BREAKOUT http://localhost:5178
+npm run dev:2048   # 2048 http://localhost:5179
+npm run dev:memory # MEMORY http://localhost:5180
+npm run dev:simon  # SIMON http://localhost:5181
+npm run dev:tetris # TETRIS http://localhost:5182
+npm run dev:whack  # WHACK http://localhost:5183
 ```
 
 > 联调多款游戏时，按需启动对应的 `dev:*`；想用排行榜再加 `dev:api`。
+>
+> 游戏库当前共 10 款：NEON DODGE、PADDLE DUEL、SNAKE、SKY HOP、BREAKOUT、2048、MEMORY、SIMON、TETRIS、WHACK。
 >
 > 手机调试：开发服务器已开放局域网，手机访问 `http://<电脑局域网IP>:5173` 即可；游戏地址会自动使用同一 hostname。排行榜需要让 API 的 `CORS_ORIGINS` 包含该 origin。
 
@@ -57,6 +65,12 @@ npm run dev:game   # NEON DODGE http://localhost:5174
 npm run dev:paddle # PADDLE DUEL http://localhost:5175
 npm run dev:snake  # SNAKE http://localhost:5176
 npm run dev:skyhop # SKY HOP http://localhost:5177
+npm run dev:breakout # BREAKOUT http://localhost:5178
+npm run dev:2048   # 2048 http://localhost:5179
+npm run dev:memory # MEMORY http://localhost:5180
+npm run dev:simon  # SIMON http://localhost:5181
+npm run dev:tetris # TETRIS http://localhost:5182
+npm run dev:whack  # WHACK http://localhost:5183
 ```
 
 打开主站，流程为：**游戏库 → 游戏详情 → 开始游戏 → 结算 → 再来一局 / 返回详情**。
@@ -72,11 +86,12 @@ npm run dev:skyhop # SKY HOP http://localhost:5177
 - **护照**：顶部「护照」查看等级、成就、街机币与流水；每天可领一次 +10 街机币，完成对局会结算成就并发放奖励。
 - **商店**：顶部「商店」用街机币购买头像框/主题，装备后头像边框与页面主题会变化。
 - **分享卡**：结算页生成战绩图片，可下载 PNG 或调用系统分享。
-- **活动**：护照页展示当前活动并领取奖励；后台配置见 `DEPLOY.md`。
+- **活动**：护照页展示当前活动并领取奖励；支持局数、不同游戏数、单局分数三类任务条件与进度，未完成不可领取；后台配置见 `DEPLOY.md`。
+- **好友**：顶部「好友」按用户名添加/移除好友，并按游戏 + 输入方式查看好友最高分对比。
 - **输入设置**：顶部「设置」可改手柄预设、死区、震动强度与键位；登录后云同步。
-- **手柄**：连接后详情页显示提示；手柄局数会记入手柄榜与「手柄玩家」成就。
+- **手柄**：连接后详情页显示提示；10 款游戏均走统一输入层，手柄局数会记入手柄榜与「手柄玩家」成就。
 - **触屏**：移动端或触屏设备会显示屏幕方向键与 `R` 键，可直接游玩；排行榜会按「触屏」分榜。
-- **方向**：点击「开始游戏」时，触屏设备会尝试进入全屏并按游戏方向锁定（两款游戏均为横屏）；Android Chrome 支持方向锁定，iOS Safari 会显示横屏提示，需手动旋转。
+- **方向**：点击「开始游戏」时，触屏设备会尝试进入全屏并按游戏方向锁定（全部游戏均为横屏）；Android Chrome 支持方向锁定，iOS Safari 会显示横屏提示，需手动旋转。
 - **存档**：最佳分数写入 `localStorage`（键 `arcade.save:neon-dodge:default`），刷新或重开后仍在。
 - **埋点**：开发环境在控制台输出 `[analytics]` 事件（`library_view` / `game_click` / `game_open` / `game_start` / `game_over` / `game_save` / `game_replay` 等）。
 - 注意：直接停掉 `dev:game` **不会**让已加载的游戏卡死，页面里的心跳仍会继续发；要验证看门狗请用「暂停心跳」。

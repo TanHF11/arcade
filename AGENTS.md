@@ -35,6 +35,12 @@ apps/
   game-paddle/    第二款游戏 PADDLE DUEL
   game-snake/     SNAKE
   game-skyhop/    SKY HOP
+  game-breakout/  BREAKOUT
+  game-2048/      2048
+  game-memory/    MEMORY
+  game-simon/     SIMON
+  game-tetris/    TETRIS
+  game-whack/     WHACK
   api/           排行榜 API（Node + SQLite）
 packages/
   shared/         共享类型与常量（协议版本、动作集、输入方式）
@@ -58,6 +64,12 @@ npm run dev:game     # NEON DODGE（:5174）
 npm run dev:paddle   # PADDLE DUEL（:5175）
 npm run dev:snake    # SNAKE（:5176）
 npm run dev:skyhop   # SKY HOP（:5177）
+npm run dev:breakout # BREAKOUT（:5178）
+npm run dev:2048     # 2048（:5179）
+npm run dev:memory   # MEMORY（:5180）
+npm run dev:simon    # SIMON（:5181）
+npm run dev:tetris   # TETRIS（:5182）
+npm run dev:whack    # WHACK（:5183）
 npm run test         # 跑单测（vitest）
 npm run smoke        # 只跑 Bridge 契约冒烟
 npm run lint         # eslint
@@ -118,6 +130,7 @@ npm run check        # lint + typecheck + test + build（提交前必须通过�
 - [x] **M1-4 基础排行榜**：Node + SQLite API、一次性运行券、分输入方式榜单、前端接入
 - [x] **M1-5 移动端触屏控制**：屏幕方向键 / 重开，`inputModes` 含 touch
 - [x] **M1-6 内容扩充（第一批）**：SNAKE、SKY HOP
+- [x] **M1-7 内容扩充（第二批）**：BREAKOUT、2048、MEMORY、SIMON、TETRIS、WHACK（共 10 款）
 
 ### M2（进行中）
 
@@ -138,6 +151,6 @@ npm run check        # lint + typecheck + test + build（提交前必须通过�
 
 - [x] **M4-1 输入设置与云同步**：手柄预设、死区、震动、键位重绑、`GET/PUT /settings/input`
 - [x] **M4-2 手柄状态与徽章**：连接检测、兼容提示、手柄成就、手柄榜（按 inputMode 分榜）
-- [ ] M4-3 重点游戏手柄适配验收（当前 4 款，目标 5–8 款）
+- [x] **M4-3 重点游戏手柄适配验收**：10 款游戏全部接入统一输入层与动作映射；发布前做真机手柄回归
 
 详见 `游戏厅实现清单.md`。

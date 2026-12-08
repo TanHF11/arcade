@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@arcade/bridge": "*"
+    "@arcade/bridge": "*",
+    "@arcade/game-kit": "*",
+    "@arcade/input": "*",
+    "@arcade/shared": "*"
   }
 }
