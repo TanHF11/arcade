@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
 
+import { AccountBar } from "./components/AccountBar";
 import { findGame } from "./games";
 import { Lobby } from "./pages/Lobby";
 import { Play } from "./pages/Play";
@@ -61,6 +62,10 @@ function RoutedContent() {
 export function App() {
   return (
     <main className="shell">
+      <div className="topbar">
+        <span className="brand">ARCADE</span>
+        <AccountBar />
+      </div>
       <Suspense fallback={<p className="loading">加载中…</p>}>
         <RoutedContent />
       </Suspense>

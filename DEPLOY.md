@@ -75,13 +75,19 @@ dist-site/
 
 ## 排行榜 API
 
-排行榜是独立的 Node 服务（`apps/api`），不会随静态站点部署；未配置时前端自动降级为本地模式。
+排行榜、账号与会话共用同一个 Node 服务（`apps/api`），不会随静态站点部署；未配置时前端自动降级为本地模式。
 
 本地启动：
 
 ```bash
 npm run dev:api
 ```
+
+已提供接口：
+
+- `POST /auth/guest`、`POST /auth/register`、`POST /auth/login`、`POST /auth/logout`、`GET /auth/me`
+- `POST /runs`、`POST /scores`、`GET /leaderboards/:gameId`
+- `GET /health`
 
 生产构建前端时指定 API 地址：
 

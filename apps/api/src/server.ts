@@ -1,11 +1,13 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { Server } from "node:http";
 
+import type { AuthReason, AuthService } from "./auth.js";
 import type { RateLimiter } from "./rateLimit.js";
 import { isInputMode, type LeaderboardService } from "./service.js";
 
 export interface ApiServerOptions {
   service: LeaderboardService;
+  auth: AuthService;
   allowedOrigins: readonly string[];
   rateLimiter?: RateLimiter;
 }
@@ -33,7 +35,7 @@ function applyCors(
     response.setHeader("vary", "origin");
   }
   response.setHeader("access-control-allow-methods", "GET,POST,OPTIONS");
-  response.setHeader("access-control-allow-headers", "content-type");
+  response.setHeader("access-control-allow-headers", "content-type, authorization");
 }
 
 async function readJson(request: IncomingMessage): Promise<unknown> {
@@ -64,6 +66,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+function getBearer(request: IncomingMessage): string | null {
+  const header = request.headers.authorization;
+  if (typeof header !== "string") {
+    return null;
+  }
+  const match = /^Bearer\s+(.+)$/i.exec(header);
+  const token = match?.[1]?.trim();
+  return token !== undefined && token.length > 0 ? token : null;
+}
+
+function authStatus(reason: AuthReason): number {
+  switch (reason) {
+    case "USERNAME_TAKEN":
+    case "ALREADY_REGISTERED":
+      return 409;
+    case "UNAUTHENTICATED":
+    case "INVALID_CREDENTIALS":
+      return 401;
+    default:
+      return 400;
+  }
+}
+
 export function createApiServer(options: ApiServerOptions): Server {
   return createServer((request, response) => {
     void handle(request, response, options);
@@ -88,6 +113,98 @@ async function handle(
   try {
     if (request.method === "GET" && url.pathname === "/health") {
       sendJson(response, 200, { ok: true });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/auth/guest") {
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const session = options.auth.createGuest();
+      sendJson(response, 201, { ok: true, ...session });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/auth/register") {
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const body = await readJson(request);
+      if (
+        !isRecord(body) ||
+        typeof body.username !== "string" ||
+        typeof body.password !== "string"
+      ) {
+        sendJson(response, 400, { ok: false, error: "invalid registration" });
+        return;
+      }
+
+      const result = options.auth.register({
+        username: body.username,
+        password: body.password,
+        token: getBearer(request),
+      });
+
+      if (result.ok) {
+        sendJson(response, 201, { ok: true, ...result.value });
+      } else {
+        sendJson(response, authStatus(result.reason), {
+          ok: false,
+          reason: result.reason,
+        });
+      }
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/auth/login") {
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const body = await readJson(request);
+      if (
+        !isRecord(body) ||
+        typeof body.username !== "string" ||
+        typeof body.password !== "string"
+      ) {
+        sendJson(response, 400, { ok: false, error: "invalid login" });
+        return;
+      }
+
+      const result = options.auth.login({
+        username: body.username,
+        password: body.password,
+      });
+
+      if (result.ok) {
+        sendJson(response, 200, { ok: true, ...result.value });
+      } else {
+        sendJson(response, authStatus(result.reason), {
+          ok: false,
+          reason: result.reason,
+        });
+      }
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/auth/logout") {
+      const token = getBearer(request);
+      if (token === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      options.auth.logout(token);
+      sendJson(response, 200, { ok: true });
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/auth/me") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      sendJson(response, 200, { ok: true, user });
       return;
     }
 

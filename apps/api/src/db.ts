@@ -40,6 +40,22 @@ export function openDatabase(path: string): DatabaseSyncType {
 
     CREATE INDEX IF NOT EXISTS idx_scores_board
       ON scores (game_id, input_mode, score DESC, created_at ASC);
+
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      username TEXT UNIQUE,
+      password_hash TEXT,
+      salt TEXT,
+      type TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
   `);
 
   return db;

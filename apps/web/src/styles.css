@@ -154,6 +154,69 @@ button:hover {
   text-align: center;
 }
 
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.brand {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.account__name {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1d2634;
+  color: var(--text);
+}
+
+.account__hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.account__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.account__form input {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.account__form button {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.account__error {
+  color: #f87171;
+  font-size: 12px;
+}
+
 .game-frame {
   overflow: hidden;
   border: 1px solid var(--border);

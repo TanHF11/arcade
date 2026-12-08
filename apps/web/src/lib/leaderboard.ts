@@ -1,5 +1,7 @@
 import type { InputMode } from "@arcade/shared";
 
+import { apiBase, apiEnabled } from "./api";
+
 export interface RunTicket {
   runId: string;
   runToken: string;
@@ -25,15 +27,10 @@ export type SubmitResult =
   | { ok: true; rank: number }
   | { ok: false; reason: string };
 
-const configured = import.meta.env.VITE_LEADERBOARD_API;
-const devOrigin =
-  typeof window === "undefined" ? "localhost" : window.location.hostname;
-const base = (
-  configured ?? (import.meta.env.DEV ? `http://${devOrigin}:8787` : "")
-).replace(/\/$/, "");
+const base = apiBase;
 
 /** 未配置后端时，排行榜与远端校验自动降级为本地模式。 */
-export const leaderboardEnabled = base.length > 0;
+export const leaderboardEnabled = apiEnabled;
 
 async function withTimeout<T>(
   run: (signal: AbortSignal) => Promise<T>,
