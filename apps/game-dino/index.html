@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino Run · Arcade</title>
+  </head>
+  <body>
+    <main class="stage">
+      <p class="kicker">Arcade</p>
+      <h1>DINO RUN</h1>
+      <canvas id="game" width="960" height="540"></canvas>
+
+      <div class="touch-controls" id="touch-controls" aria-label="触屏控制">
+        <button type="button" class="touch-btn touch-btn--action" data-action="jump" aria-label="跳跃">跳跃</button>
+        <button type="button" class="touch-btn touch-btn--restart" data-action="restart" aria-label="重新开始">R</button>
+      </div>
+
+      <p id="status">加载中…</p>
+      <p id="input-state">输入：无</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

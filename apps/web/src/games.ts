@@ -222,6 +222,96 @@ export const GAMES: GameMeta[] = [
       { action: "重新开始", keys: "R / 屏幕 R 键" },
     ],
   },
+  {
+    slug: "invaders",
+    title: "SPACE INVADERS",
+    description:
+      "经典太空射击。左右移动飞船击落入侵者，别让它们靠近或炸弹命中你。",
+    tags: ["经典", "射击", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "1–3 分钟",
+    orientation: "landscape",
+    accent: "#5eead4",
+    url: resolveGameUrl("invaders", 5184),
+    controls: [
+      { action: "移动", keys: "← → / A D / 左摇杆 / 屏幕方向键" },
+      { action: "射击", keys: "空格 / 手柄 A / 屏幕射击键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "asteroids",
+    title: "ASTEROIDS",
+    description:
+      "旋转、推进、开火。击碎大陨石会分裂成小块，小心别撞上它们。",
+    tags: ["经典", "射击", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "2–5 分钟",
+    orientation: "landscape",
+    accent: "#a78bfa",
+    url: resolveGameUrl("asteroids", 5185),
+    controls: [
+      { action: "转向 / 推进", keys: "← → 转向 · ↑ 推进 / 左摇杆" },
+      { action: "射击", keys: "空格 / 手柄 A / 屏幕射击键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "minesweeper",
+    title: "MINESWEEPER",
+    description:
+      "9×9 扫雷。翻开安全格并用数字推理雷的位置，插旗标记，挖完全部安全格获胜。",
+    tags: ["益智", "策略", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "2–5 分钟",
+    orientation: "landscape",
+    accent: "#60a5fa",
+    url: resolveGameUrl("minesweeper", 5186),
+    controls: [
+      { action: "移动光标", keys: "方向键 / 左摇杆 / 屏幕方向键" },
+      { action: "翻开", keys: "空格 / 手柄 A / 屏幕翻开键" },
+      { action: "插旗", keys: "J / 手柄 B / 屏幕插旗键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "connect4",
+    title: "CONNECT FOUR",
+    description:
+      "四子棋对战 AI。选择列落子，先连成横、竖或斜的四颗棋子获胜。",
+    tags: ["策略", "棋类", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "2–5 分钟",
+    orientation: "landscape",
+    accent: "#f87171",
+    url: resolveGameUrl("connect4", 5187),
+    controls: [
+      { action: "选择列", keys: "← → / A D / 左摇杆 / 屏幕方向键" },
+      { action: "落子", keys: "空格 / 手柄 A / 屏幕落子键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
+  {
+    slug: "dino-run",
+    title: "DINO RUN",
+    description:
+      "无尽跑酷。跳过迎面而来的仙人掌，速度会越来越快，跑得越远分越高。",
+    tags: ["街机", "跑酷", "单人"],
+    inputModes: ["keyboard", "gamepad", "touch"],
+    players: 1,
+    duration: "1–3 分钟",
+    orientation: "landscape",
+    accent: "#4ade80",
+    url: resolveGameUrl("dino-run", 5188),
+    controls: [
+      { action: "跳跃", keys: "空格 / ↑ / 手柄 A / 屏幕跳跃键" },
+      { action: "重新开始", keys: "R / 屏幕 R 键" },
+    ],
+  },
 ];
 
 export function findGame(slug: string): GameMeta | undefined {

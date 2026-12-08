@@ -18,6 +18,11 @@ const games = [
   { workspace: "@arcade/game-simon", dir: "apps/game-simon", slug: "simon" },
   { workspace: "@arcade/game-tetris", dir: "apps/game-tetris", slug: "tetris" },
   { workspace: "@arcade/game-whack", dir: "apps/game-whack", slug: "whack" },
+  { workspace: "@arcade/game-invaders", dir: "apps/game-invaders", slug: "invaders" },
+  { workspace: "@arcade/game-asteroids", dir: "apps/game-asteroids", slug: "asteroids" },
+  { workspace: "@arcade/game-minesweeper", dir: "apps/game-minesweeper", slug: "minesweeper" },
+  { workspace: "@arcade/game-connect4", dir: "apps/game-connect4", slug: "connect4" },
+  { workspace: "@arcade/game-dino", dir: "apps/game-dino", slug: "dino-run" },
 ];
 
 function runNpm(args, env) {

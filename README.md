@@ -25,11 +25,16 @@ npm run dev:memory # MEMORY http://localhost:5180
 npm run dev:simon  # SIMON http://localhost:5181
 npm run dev:tetris # TETRIS http://localhost:5182
 npm run dev:whack  # WHACK http://localhost:5183
+npm run dev:invaders # SPACE INVADERS http://localhost:5184
+npm run dev:asteroids # ASTEROIDS http://localhost:5185
+npm run dev:minesweeper # MINESWEEPER http://localhost:5186
+npm run dev:connect4 # CONNECT FOUR http://localhost:5187
+npm run dev:dino   # DINO RUN http://localhost:5188
 ```
 
 > 联调多款游戏时，按需启动对应的 `dev:*`；想用排行榜再加 `dev:api`。
 >
-> 游戏库当前共 10 款：NEON DODGE、PADDLE DUEL、SNAKE、SKY HOP、BREAKOUT、2048、MEMORY、SIMON、TETRIS、WHACK。
+> 游戏库当前共 15 款：NEON DODGE、PADDLE DUEL、SNAKE、SKY HOP、BREAKOUT、2048、MEMORY、SIMON、TETRIS、WHACK、SPACE INVADERS、ASTEROIDS、MINESWEEPER、CONNECT FOUR、DINO RUN。
 >
 > 手机调试：开发服务器已开放局域网，手机访问 `http://<电脑局域网IP>:5173` 即可；游戏地址会自动使用同一 hostname。排行榜需要让 API 的 `CORS_ORIGINS` 包含该 origin。
 
@@ -71,6 +76,11 @@ npm run dev:memory # MEMORY http://localhost:5180
 npm run dev:simon  # SIMON http://localhost:5181
 npm run dev:tetris # TETRIS http://localhost:5182
 npm run dev:whack  # WHACK http://localhost:5183
+npm run dev:invaders # SPACE INVADERS http://localhost:5184
+npm run dev:asteroids # ASTEROIDS http://localhost:5185
+npm run dev:minesweeper # MINESWEEPER http://localhost:5186
+npm run dev:connect4 # CONNECT FOUR http://localhost:5187
+npm run dev:dino   # DINO RUN http://localhost:5188
 ```
 
 打开主站，流程为：**游戏库 → 游戏详情 → 开始游戏 → 结算 → 再来一局 / 返回详情**。
