@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyCoinsForDate } from "@arcade/shared";
+import { dailyCoinsForDate } from "./calendar.ts";
 
 import { openDatabase } from "./db.ts";
 import { ProgressService } from "./progress.ts";

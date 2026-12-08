@@ -5,7 +5,7 @@ import {
   arcadeCalendarDay,
   dailyCoinsForDate,
   nextDoubleCoinDay,
-} from "@arcade/shared";
+} from "./calendar.js";
 
 import type { AuthReason, AuthService } from "./auth.js";
 import type { ActivitiesService, ActivityRule } from "./activities.js";

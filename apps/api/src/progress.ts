@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 
-import { dailyCoinsForDate, isDoubleCoinDay } from "@arcade/shared";
+import { dailyCoinsForDate, isDoubleCoinDay } from "./calendar.js";
 
 import { utcDateString } from "./service.js";
 
