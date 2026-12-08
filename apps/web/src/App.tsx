@@ -37,6 +37,11 @@ function Footer() {
 
 function RoutedContent() {
   const [route, navigate] = useRoute();
+  useGamepadNavigation(
+    route.name !== "play" &&
+      route.name !== "replay" &&
+      route.name !== "party",
+  );
 
   if (route.name === "lobby") {
     return (
@@ -138,7 +143,6 @@ export function App() {
   const cosmetics = useCosmetics();
   const { user, enabled } = useAuth();
   const { settings: display } = useDisplaySettings();
-  useGamepadNavigation(true);
 
   useEffect(() => {
     document.documentElement.dataset.theme = cosmetics.theme ?? "";
