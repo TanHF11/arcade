@@ -201,7 +201,7 @@ VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
 - 主机：`43.138.129.217`（Ubuntu 26.04，2C2G）
 - API：`https://43.138.129.217`
 - 健康检查：`https://43.138.129.217/health`
-- 服务：`arcade-api`（Node 24）、`caddy`（Let's Encrypt IP 证书自动续期）
+- 服务：`arcade-api`（Node 24，仅监听 `127.0.0.1:8787`）、`caddy`（Let's Encrypt IP 证书自动续期）
 - 前端：`.github/workflows/deploy.yml` 的 `VITE_API_BASE` 已回退到该地址
 - 数据库：`/opt/arcade/data/arcade.db`
 

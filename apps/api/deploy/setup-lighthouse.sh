@@ -93,6 +93,10 @@ EOF
   chmod 600 "$ENV_FILE"
 fi
 
+if ! grep -q '^HOST=' "$ENV_FILE"; then
+  echo 'HOST=127.0.0.1' >>"$ENV_FILE"
+fi
+
 echo "==> 配置 systemd"
 install -m 644 "$APP_DIR/apps/api/deploy/arcade-api.service" /etc/systemd/system/arcade-api.service
 mkdir -p /etc/systemd/system/arcade-api.service.d
