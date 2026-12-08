@@ -21,6 +21,8 @@ export function ControllerPage({ code, onExit }: ControllerPageProps) {
   const [token, setToken] = useState<string | null>(null);
   const [status, setStatus] = useState("连接中…");
   const pressed = useRef(new Set<ActionName>());
+  const tokenRef = useRef<string | null>(null);
+  const queue = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     let cancelled = false;
@@ -31,6 +33,7 @@ export function ControllerPage({ code, onExit }: ControllerPageProps) {
       if (next === null) {
         setStatus("会话不存在或已过期，请在电脑上重新打开手机手柄");
       } else {
+        tokenRef.current = next.controllerToken;
         setToken(next.controllerToken);
         setStatus("已连接，可以使用了");
       }
@@ -54,10 +57,16 @@ export function ControllerPage({ code, onExit }: ControllerPageProps) {
   }, [code, token]);
 
   const send = (action: ActionName, phase: "down" | "up"): void => {
-    if (token === null) {
+    const currentToken = tokenRef.current;
+    if (currentToken === null) {
       return;
     }
-    void sendControllerActions(code, token, [{ a: action, p: phase }]);
+    queue.current = queue.current
+      .then(() =>
+        sendControllerActions(code, currentToken, [{ a: action, p: phase }]),
+      )
+      .then(() => undefined)
+      .catch(() => undefined);
   };
 
   const press = (action: ActionName) => (): void => {

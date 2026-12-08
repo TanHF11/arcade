@@ -82,6 +82,7 @@ export function PhoneController({ onAction, onClose }: PhoneControllerProps) {
     }
     let after = 0;
     let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const poll = async (): Promise<void> => {
       const result = await pollControllerActions(
@@ -109,12 +110,17 @@ export function PhoneController({ onAction, onClose }: PhoneControllerProps) {
           after = Math.max(after, action.id);
         }
       }
+      if (!stopped) {
+        timer = setTimeout(() => void poll(), 250);
+      }
     };
 
-    const timer = setInterval(() => void poll(), 250);
+    void poll();
     return () => {
       stopped = true;
-      clearInterval(timer);
+      if (timer !== undefined) {
+        clearTimeout(timer);
+      }
     };
   }, [session]);
 
