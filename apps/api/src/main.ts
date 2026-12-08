@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { openDatabase } from "./db.js";
 import { AuthService } from "./auth.js";
 import { CloudSaveService } from "./cloudSave.js";
+import { ProgressService } from "./progress.js";
 import { RateLimiter } from "./rateLimit.js";
 import { createApiServer } from "./server.js";
 import { LeaderboardService } from "./service.js";
@@ -28,10 +29,12 @@ const db = openDatabase(dbPath);
 const service = new LeaderboardService(db);
 const auth = new AuthService(db);
 const saves = new CloudSaveService(db);
+const progress = new ProgressService(db);
 const server = createApiServer({
   service,
   auth,
   saves,
+  progress,
   allowedOrigins,
   rateLimiter: new RateLimiter(120, 60_000),
 });

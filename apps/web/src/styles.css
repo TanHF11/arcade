@@ -300,6 +300,139 @@ button:hover {
   cursor: pointer;
 }
 
+.passport {
+  max-width: 860px;
+}
+
+.passport__head {
+  margin: 16px 0 24px;
+}
+
+.passport__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.passport__stat {
+  display: flex;
+  flex: 1 1 120px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.passport__stat span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.passport__stat strong {
+  font-size: 24px;
+}
+
+.passport__stats .primary {
+  align-self: center;
+}
+
+.passport__message {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.passport h2 {
+  margin: 28px 0 12px;
+  font-size: 18px;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.achievement {
+  padding: 14px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: #0f141c;
+  opacity: 0.72;
+}
+
+.achievement--unlocked {
+  border-style: solid;
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #12302c, #0f141c);
+  opacity: 1;
+}
+
+.achievement__title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.achievement__title span {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.achievement p {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.achievement__state {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #0f141c;
+  font-size: 13px;
+}
+
+.ledger__delta {
+  width: 56px;
+  color: #f87171;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger__delta--plus {
+  color: #4ade80;
+}
+
+.ledger__reason {
+  flex: 1;
+}
+
+.ledger__balance,
+.ledger__date {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .game-frame {
   overflow: hidden;
   border: 1px solid var(--border);

@@ -1,6 +1,7 @@
 import type { InputMode } from "@arcade/shared";
 
 import { apiBase, apiEnabled } from "./api";
+import { getToken } from "./auth";
 
 export interface RunTicket {
   runId: string;
@@ -56,9 +57,13 @@ export async function createRun(
   mode: "normal" | "daily" = "normal",
 ): Promise<RunTicket | null> {
   return withTimeout(async (signal) => {
+    const token = getToken();
     const response = await fetch(`${base}/runs`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(token === null ? {} : { authorization: `Bearer ${token}` }),
+      },
       body: JSON.stringify({ gameId, mode }),
       signal,
     });

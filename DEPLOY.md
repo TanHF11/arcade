@@ -87,6 +87,7 @@ npm run dev:api
 
 - `POST /auth/guest`、`POST /auth/register`、`POST /auth/login`、`POST /auth/logout`、`GET /auth/me`
 - `GET /saves/:gameId`、`PUT /saves/:gameId`、`DELETE /saves/:gameId`（云存档，需登录）
+- `GET /profile`、`POST /wallet/daily`、`GET /wallet/transactions`（成就 / 街机币，需登录）
 - `POST /runs`（`mode=daily` 时由服务端按 UTC 日期生成种子）、`POST /scores`
 - `GET /leaderboards/:gameId?mode=normal|daily&date=YYYY-MM-DD`
 - `GET /health`

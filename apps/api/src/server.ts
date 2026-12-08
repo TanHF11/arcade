@@ -3,6 +3,7 @@ import type { Server } from "node:http";
 
 import type { AuthReason, AuthService } from "./auth.js";
 import type { CloudSaveService } from "./cloudSave.js";
+import type { ProgressService } from "./progress.js";
 import type { RateLimiter } from "./rateLimit.js";
 import { isInputMode, type LeaderboardService } from "./service.js";
 
@@ -10,6 +11,7 @@ export interface ApiServerOptions {
   service: LeaderboardService;
   auth: AuthService;
   saves: CloudSaveService;
+  progress: ProgressService;
   allowedOrigins: readonly string[];
   rateLimiter?: RateLimiter;
 }
@@ -210,6 +212,53 @@ async function handle(
       return;
     }
 
+    if (request.method === "GET" && url.pathname === "/profile") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      sendJson(response, 200, {
+        ok: true,
+        user,
+        ...options.progress.getProfile(user.id),
+      });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/wallet/daily") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      const result = options.progress.claimDaily(user.id);
+      sendJson(response, result.ok ? 200 : 409, result);
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/wallet/transactions") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      const limitParam = url.searchParams.get("limit");
+      const limit = limitParam === null ? 20 : Number(limitParam);
+      if (!Number.isFinite(limit)) {
+        sendJson(response, 400, { ok: false, error: "invalid limit" });
+        return;
+      }
+      sendJson(response, 200, {
+        ok: true,
+        transactions: options.progress.listTransactions(user.id, limit),
+      });
+      return;
+    }
+
     if (url.pathname.startsWith("/saves/")) {
       const gameId = decodeURIComponent(url.pathname.slice("/saves/".length));
       if (!GAME_ID_PATTERN.test(gameId)) {
@@ -304,7 +353,13 @@ async function handle(
       }
 
       const mode = body.mode === "daily" ? "daily" : "normal";
-      const ticket = options.service.createRun({ gameId: body.gameId, mode });
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      const ticket = options.service.createRun({
+        gameId: body.gameId,
+        mode,
+        userId: user?.id ?? null,
+      });
       sendJson(response, 201, { ok: true, ...ticket });
       return;
     }
@@ -340,7 +395,15 @@ async function handle(
         inputMode,
       });
 
-      sendJson(response, result.ok ? 200 : 409, result);
+      if (result.ok && result.userId !== undefined) {
+        const progress = options.progress.recordResult({ userId: result.userId });
+        sendJson(response, 200, {
+          ...result,
+          rewards: progress.unlocked.map((achievement) => achievement.code),
+        });
+      } else {
+        sendJson(response, result.ok ? 200 : 409, result);
+      }
       return;
     }
 

@@ -79,7 +79,43 @@ export function openDatabase(path: string): DatabaseSyncType {
       data TEXT NOT NULL,
       updated_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS achievements (
+      code TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL,
+      reward_coins INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS user_achievements (
+      user_id TEXT NOT NULL,
+      code TEXT NOT NULL,
+      unlocked_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, code)
+    );
+
+    CREATE TABLE IF NOT EXISTS wallets (
+      user_id TEXT PRIMARY KEY,
+      balance INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS wallet_txns (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT NOT NULL,
+      delta INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      ref TEXT,
+      balance_after INTEGER NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_wallet_txns_user
+      ON wallet_txns (user_id, id DESC);
   `);
+
+  // 兼容旧库：把游玩记录关联到账号，用于成就与街机币。
+  ensureColumn(db, "runs", "user_id", "user_id TEXT");
 
   // 兼容旧库：补齐每日挑战所需列。
   ensureColumn(db, "scores", "mode", "mode TEXT NOT NULL DEFAULT 'normal'");

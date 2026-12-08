@@ -19,6 +19,7 @@ export interface RunTicket {
 export interface CreateRunInput {
   gameId: string;
   mode?: "normal" | "daily";
+  userId?: string | null;
   now?: number;
 }
 
@@ -41,7 +42,7 @@ export type SubmitRejectReason =
   | "IMPLAUSIBLE_SCORE";
 
 export type SubmitScoreResult =
-  | { ok: true; rank: number }
+  | { ok: true; rank: number; userId?: string }
   | { ok: false; reason: SubmitRejectReason };
 
 export interface LeaderboardEntry {
@@ -96,6 +97,7 @@ interface RunRow {
   mode: string;
   created_at: number;
   used_at: number | null;
+  user_id: string | null;
 }
 
 interface ScoreRow {
@@ -136,9 +138,17 @@ export class LeaderboardService {
 
     this.db
       .prepare(
-        "INSERT INTO runs (id, game_id, token, seed, mode, created_at, used_at) VALUES (?, ?, ?, ?, ?, ?, NULL)",
+        "INSERT INTO runs (id, game_id, token, seed, mode, created_at, used_at, user_id) VALUES (?, ?, ?, ?, ?, ?, NULL, ?)",
       )
-      .run(runId, input.gameId, runToken, seed, input.mode ?? "normal", now);
+      .run(
+        runId,
+        input.gameId,
+        runToken,
+        seed,
+        input.mode ?? "normal",
+        now,
+        input.userId ?? null,
+      );
 
     return { runId, runToken, seed };
   }
@@ -162,7 +172,7 @@ export class LeaderboardService {
 
     const run = this.db
       .prepare(
-        "SELECT id, game_id, token, seed, mode, created_at, used_at FROM runs WHERE id = ?",
+        "SELECT id, game_id, token, seed, mode, created_at, used_at, user_id FROM runs WHERE id = ?",
       )
       .get(input.runId) as RunRow | undefined;
 
@@ -216,7 +226,9 @@ export class LeaderboardService {
       count: number;
     };
 
-    return { ok: true, rank: better.count + 1 };
+    return run.user_id === null
+      ? { ok: true, rank: better.count + 1 }
+      : { ok: true, rank: better.count + 1, userId: run.user_id };
   }
 
   leaderboard(query: LeaderboardQuery): LeaderboardEntry[] {
