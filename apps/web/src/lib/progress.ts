@@ -9,6 +9,11 @@ export interface AchievementView {
   unlockedAt: number | null;
 }
 
+export type ActivityRule =
+  | { type: "none" }
+  | { type: "runs"; count: number; distinctGames?: number }
+  | { type: "score"; minScore: number };
+
 export interface ActivityView {
   id: string;
   name: string;
@@ -16,8 +21,12 @@ export interface ActivityView {
   startsAt: number;
   endsAt: number;
   reward: number;
+  rule: ActivityRule;
+  progress: number;
+  target: number;
   active: boolean;
   claimed: boolean;
+  claimable: boolean;
 }
 
 export interface ProfileData {

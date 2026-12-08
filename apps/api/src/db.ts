@@ -160,7 +160,16 @@ export function openDatabase(path: string): DatabaseSyncType {
       updated_at INTEGER NOT NULL,
       PRIMARY KEY (user_id, key)
     );
+
+    CREATE TABLE IF NOT EXISTS friendships (
+      user_id TEXT NOT NULL,
+      friend_id TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, friend_id)
+    );
   `);
+
+  ensureColumn(db, "activities", "rule", "rule TEXT");
 
   // 兼容旧库：把游玩记录关联到账号，用于成就与街机币。
   ensureColumn(db, "runs", "user_id", "user_id TEXT");

@@ -52,6 +52,10 @@ describe("parseRoute", () => {
     expect(parseRoute("#/settings")).toEqual({ name: "settings" });
   });
 
+  it("parses the friends route", () => {
+    expect(parseRoute("#/friends")).toEqual({ name: "friends" });
+  });
+
   it("round-trips through routeToHash", () => {
     const detail = { name: "detail" as const, slug: "neon-dodge" };
     const play = { name: "play" as const, slug: "neon-dodge", daily: false };

@@ -78,6 +78,8 @@ export function PassportPage({ onBack, onShop }: PassportPageProps) {
       await load();
     } else if (result.reason === "ALREADY_CLAIMED") {
       setMessage("这个活动已经领过了");
+    } else if (result.reason === "NOT_COMPLETE") {
+      setMessage("还没完成活动条件");
     } else {
       setMessage("活动暂时不可领取");
     }
@@ -153,16 +155,23 @@ export function PassportPage({ onBack, onShop }: PassportPageProps) {
                       <strong>{activity.name}</strong>
                       <p>{activity.description}</p>
                       <span>
-                        +{activity.reward} 币 · 截止{" "}
-                        {new Date(activity.endsAt).toLocaleDateString()}
+                        +{activity.reward} 币
+                        {activity.target > 0
+                          ? ` · 进度 ${activity.progress}/${activity.target}`
+                          : ""}{" "}
+                        · 截止 {new Date(activity.endsAt).toLocaleDateString()}
                       </span>
                     </div>
                     <button
                       type="button"
-                      disabled={activity.claimed}
+                      disabled={activity.claimed || !activity.claimable}
                       onClick={() => void claimActivityReward(activity.id)}
                     >
-                      {activity.claimed ? "已领取" : "领取"}
+                      {activity.claimed
+                        ? "已领取"
+                        : activity.target > 0
+                          ? `${activity.progress}/${activity.target}`
+                          : "领取"}
                     </button>
                   </li>
                 ))}

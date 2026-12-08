@@ -706,6 +706,75 @@ html[data-theme="theme-midnight"] body {
   font-size: 13px;
 }
 
+.friends-page {
+  max-width: 820px;
+}
+
+.friends-head {
+  margin: 16px 0 24px;
+}
+
+.friends-add {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.friends-add input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.friend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friend-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.friend-list__since {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.friends-filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.friends-filters select {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.friends-page h2 {
+  margin: 26px 0 12px;
+  font-size: 18px;
+}
+
 .game-frame {
   overflow: hidden;
   border: 1px solid var(--border);

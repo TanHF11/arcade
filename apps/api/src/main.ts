@@ -6,6 +6,7 @@ import { openDatabase } from "./db.js";
 import { ActivitiesService } from "./activities.js";
 import { AuthService } from "./auth.js";
 import { CloudSaveService } from "./cloudSave.js";
+import { FriendsService } from "./friends.js";
 import { ProgressService } from "./progress.js";
 import { RateLimiter } from "./rateLimit.js";
 import { createApiServer } from "./server.js";
@@ -36,6 +37,7 @@ const progress = new ProgressService(db);
 const shop = new ShopService(db, progress);
 const activities = new ActivitiesService(db, progress);
 const settings = new SettingsService(db);
+const friends = new FriendsService(db);
 const server = createApiServer({
   service,
   auth,
@@ -44,6 +46,7 @@ const server = createApiServer({
   shop,
   activities,
   settings,
+  friends,
   adminToken: process.env.ADMIN_TOKEN,
   allowedOrigins,
   rateLimiter: new RateLimiter(120, 60_000),

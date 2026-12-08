@@ -2,8 +2,9 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { Server } from "node:http";
 
 import type { AuthReason, AuthService } from "./auth.js";
-import type { ActivitiesService } from "./activities.js";
+import type { ActivitiesService, ActivityRule } from "./activities.js";
 import type { CloudSaveService } from "./cloudSave.js";
+import type { FriendsService } from "./friends.js";
 import type { ProgressService } from "./progress.js";
 import type { RateLimiter } from "./rateLimit.js";
 import { isInputMode, type LeaderboardService } from "./service.js";
@@ -18,6 +19,7 @@ export interface ApiServerOptions {
   shop: ShopService;
   activities: ActivitiesService;
   settings: SettingsService;
+  friends: FriendsService;
   adminToken?: string;
   allowedOrigins: readonly string[];
   rateLimiter?: RateLimiter;
@@ -314,6 +316,99 @@ async function handle(
       return;
     }
 
+    if (request.method === "GET" && url.pathname === "/friends") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      sendJson(response, 200, { ok: true, friends: options.friends.list(user.id) });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/friends") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+
+      const body = await readJson(request);
+      if (!isRecord(body) || typeof body.username !== "string") {
+        sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+        return;
+      }
+
+      const result = options.friends.add(user.id, body.username);
+      if (result.ok) {
+        sendJson(response, 200, result);
+      } else {
+        const status =
+          result.reason === "NOT_FOUND"
+            ? 404
+            : result.reason === "ALREADY_FRIENDS"
+              ? 409
+              : 400;
+        sendJson(response, status, result);
+      }
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/friends/leaderboard") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+
+      const gameId = url.searchParams.get("gameId");
+      if (gameId === null || !GAME_ID_PATTERN.test(gameId)) {
+        sendJson(response, 400, { ok: false, error: "invalid gameId" });
+        return;
+      }
+
+      const modeParam = url.searchParams.get("inputMode");
+      if (modeParam !== null && !isInputMode(modeParam)) {
+        sendJson(response, 400, { ok: false, error: "invalid inputMode" });
+        return;
+      }
+
+      sendJson(response, 200, {
+        ok: true,
+        gameId,
+        inputMode: modeParam,
+        entries: options.friends.leaderboard(
+          user.id,
+          gameId,
+          modeParam ?? undefined,
+        ),
+      });
+      return;
+    }
+
+    const friendDeleteMatch = /^\/friends\/([^/]+)$/.exec(url.pathname);
+    if (request.method === "DELETE" && friendDeleteMatch !== null) {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+
+      const removed = options.friends.remove(
+        user.id,
+        decodeURIComponent(friendDeleteMatch[1] ?? ""),
+      );
+      sendJson(response, removed ? 200 : 404, { ok: removed });
+      return;
+    }
+
     const buyMatch = /^\/shop\/([^/]+)\/buy$/.exec(url.pathname);
     if (request.method === "POST" && buyMatch !== null) {
       const token = getBearer(request);
@@ -452,6 +547,7 @@ async function handle(
           startsAt: body.startsAt,
           endsAt: body.endsAt,
           rewardCoins: body.rewardCoins,
+          rule: body.rule as ActivityRule | undefined,
           id: typeof body.id === "string" ? body.id : undefined,
         });
         sendJson(response, 201, { ok: true, activity });

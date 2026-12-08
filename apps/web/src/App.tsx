@@ -4,6 +4,7 @@ import { AccountBar } from "./components/AccountBar";
 import { findGame } from "./games";
 import { useCosmetics } from "./lib/cosmetics";
 import { AuthPage } from "./pages/AuthPage";
+import { FriendsPage } from "./pages/FriendsPage";
 import { Lobby } from "./pages/Lobby";
 import { PassportPage } from "./pages/PassportPage";
 import { Play } from "./pages/Play";
@@ -55,6 +56,10 @@ function RoutedContent() {
 
   if (route.name === "settings") {
     return <SettingsPage onBack={() => navigate({ name: "lobby" })} />;
+  }
+
+  if (route.name === "friends") {
+    return <FriendsPage onBack={() => navigate({ name: "lobby" })} />;
   }
 
   const game = findGame(route.slug);
@@ -119,6 +124,7 @@ export function App() {
           onPassport={() => navigate({ name: "passport" })}
           onShop={() => navigate({ name: "shop" })}
           onSettings={() => navigate({ name: "settings" })}
+          onFriends={() => navigate({ name: "friends" })}
         />
       </div>
       <Suspense fallback={<p className="loading">加载中…</p>}>
