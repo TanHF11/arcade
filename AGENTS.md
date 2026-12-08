@@ -176,4 +176,8 @@ npm run check        # lint + typecheck + test + build（提交前必须通过�
 
 > M5 的幽灵回放覆盖 11 款共享运行时游戏；NEON DODGE / PADDLE DUEL / SNAKE / SKY HOP 这 4 款旧游戏暂未迁移到统一回放容器。
 
+### M6（进行中）
+
+- [x] **M6-1 全站手柄导航与无障碍**：方向键/A/B 焦点导航、减少动态、高对比、大字号、电视大屏模式
+
 详见 `游戏厅实现清单.md`。

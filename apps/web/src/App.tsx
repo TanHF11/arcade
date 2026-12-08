@@ -4,6 +4,11 @@ import { AccountBar } from "./components/AccountBar";
 import { findGame } from "./games";
 import { useAuth } from "./lib/authContext";
 import { applyEquippedCosmetics, useCosmetics } from "./lib/cosmetics";
+import {
+  applyDisplaySettings,
+  useDisplaySettings,
+} from "./lib/displaySettings";
+import { useGamepadNavigation } from "./lib/gamepadNavigation";
 import { fetchProfile } from "./lib/progress";
 import { AuthPage } from "./pages/AuthPage";
 import { FriendsPage } from "./pages/FriendsPage";
@@ -132,11 +137,17 @@ export function App() {
   const [, navigate] = useRoute();
   const cosmetics = useCosmetics();
   const { user, enabled } = useAuth();
+  const { settings: display } = useDisplaySettings();
+  useGamepadNavigation(true);
 
   useEffect(() => {
     document.documentElement.dataset.theme = cosmetics.theme ?? "";
     document.documentElement.dataset.cabinet = cosmetics.cabinet ?? "";
   }, [cosmetics.theme, cosmetics.cabinet]);
+
+  useEffect(() => {
+    applyDisplaySettings(display);
+  }, [display]);
 
   useEffect(() => {
     if (!enabled || user === null) {

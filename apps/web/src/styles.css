@@ -2221,3 +2221,74 @@ html[data-theme="theme-midnight"] body {
   display: flex;
   gap: 10px;
 }
+
+/* ── 显示与无障碍 ── */
+html[data-contrast="high"] {
+  --bg: #000;
+  --panel: #0b0e14;
+  --border: #94a3b8;
+  --text: #ffffff;
+  --muted: #dbe4ee;
+}
+
+html[data-text="large"] {
+  font-size: 18px;
+}
+
+html[data-text="large"] .shell {
+  max-width: 1280px;
+}
+
+html[data-text="large"] button,
+html[data-text="large"] input,
+html[data-text="large"] select {
+  font-size: 1rem;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-tv="true"] .shell {
+  max-width: 1680px;
+}
+
+html[data-tv="true"] body {
+  font-size: 18px;
+}
+
+html[data-tv="true"] .game-card {
+  min-height: 100%;
+}
+
+.gamepad-nav :focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.settings-toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.settings-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #0b0e14;
+  font-size: 13px;
+}
+
+.settings-toggles input {
+  accent-color: var(--accent);
+}

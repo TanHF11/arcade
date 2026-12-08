@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ACTIONS, type ActionName } from "@arcade/shared";
 
 import { useGamepadStatus } from "../lib/gamepad";
+import { useDisplaySettings } from "../lib/displaySettings";
 import {
   DEFAULT_INPUT_SETTINGS,
   PRESET_LABEL,
@@ -20,6 +21,7 @@ type LoadState = "loading" | "ready";
 
 export function SettingsPage({ onBack }: SettingsPageProps) {
   const gamepad = useGamepadStatus();
+  const { settings: display, update: updateDisplay } = useDisplaySettings();
   const [settings, setSettings] = useState<InputSettings>(DEFAULT_INPUT_SETTINGS);
   const [state, setState] = useState<LoadState>("loading");
   const [rebinding, setRebinding] = useState<ActionName | null>(null);
@@ -204,6 +206,55 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
           </div>
 
           {message !== null && <p className="passport__message">{message}</p>}
+
+          <section className="settings-card">
+            <h2>显示与无障碍</h2>
+            <div className="settings-toggles">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={display.reducedMotion}
+                  onChange={(event) =>
+                    updateDisplay({ reducedMotion: event.target.checked })
+                  }
+                />
+                减少动态效果
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={display.highContrast}
+                  onChange={(event) =>
+                    updateDisplay({ highContrast: event.target.checked })
+                  }
+                />
+                高对比度
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={display.largeText}
+                  onChange={(event) =>
+                    updateDisplay({ largeText: event.target.checked })
+                  }
+                />
+                大字号
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={display.tvMode}
+                  onChange={(event) =>
+                    updateDisplay({ tvMode: event.target.checked })
+                  }
+                />
+                电视 / 大屏模式
+              </label>
+            </div>
+            <p className="settings-status">
+              手柄导航：方向键移动焦点 · A 确认 · B 返回。
+            </p>
+          </section>
 
           <section className="settings-card">
             <h2>兼容性提示</h2>
