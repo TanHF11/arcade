@@ -15,6 +15,7 @@ import { SettingsService } from "./settings.js";
 import { ShopService } from "./shop.js";
 
 const port = Number(process.env.PORT ?? 8787);
+const host = process.env.HOST ?? "0.0.0.0";
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dbPath = process.env.DB_PATH ?? resolve(packageRoot, "data", "arcade.db");
 const allowedOrigins = (
@@ -52,8 +53,8 @@ const server = createApiServer({
   rateLimiter: new RateLimiter(120, 60_000),
 });
 
-server.listen(port, () => {
-  console.log(`arcade api listening on http://localhost:${port}`);
+server.listen(port, host, () => {
+  console.log(`arcade api listening on http://${host}:${port}`);
 });
 
 function shutdown(): void {

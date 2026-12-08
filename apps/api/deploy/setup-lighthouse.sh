@@ -84,6 +84,7 @@ if [[ ! -f "$ENV_FILE" ]]; then
   cat >"$ENV_FILE" <<EOF
 NODE_ENV=production
 PORT=${API_PORT}
+HOST=127.0.0.1
 DB_PATH=${APP_DIR}/data/arcade.db
 CORS_ORIGINS=${CORS_ORIGINS}
 ADMIN_TOKEN=${ADMIN_TOKEN}
