@@ -199,8 +199,10 @@ VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
 ### 当前部署
 
 - 主机：`43.138.129.217`（Ubuntu 26.04，2C2G）
-- API：`https://43.138.129.217`
-- 健康检查：`https://43.138.129.217/health`
+- API：`https://43.138.129.217`（根路径）或 `https://43.138.129.217/api`（同机站点）
+- 网站：`https://tanhf11.github.io/arcade/`
+- 同机站点：在服务器执行 `sudo bash apps/api/deploy/serve-site.sh 43.138.129.217` 后，可用 `https://43.138.129.217/` 访问，API 同时走 `/api`
+- 健康检查：`https://43.138.129.217/health` / `https://43.138.129.217/api/health`
 - 服务：`arcade-api`（Node 24，仅监听 `127.0.0.1:8787`）、`caddy`（Let's Encrypt IP 证书自动续期）
 - 前端：`.github/workflows/deploy.yml` 的 `VITE_API_BASE` 已回退到该地址
 - 数据库：`/opt/arcade/data/arcade.db`
@@ -210,6 +212,7 @@ VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
 仓库已提供：
 
 - `apps/api/deploy/setup-lighthouse.sh`：一键安装 Node 24 / Caddy / systemd 并构建 API
+- `apps/api/deploy/serve-site.sh`：同机托管前端，API 挂到 `/api`
 - `apps/api/deploy/arcade-api.service`：systemd 服务
 - `apps/api/deploy/nginx.conf.example`：Nginx 反向代理
 
@@ -225,7 +228,17 @@ sudo bash apps/api/deploy/setup-lighthouse.sh
 sudo bash apps/api/deploy/setup-lighthouse.sh api.example.com
 ```
 
-脚本会：
+如果还想让同一台服务器直接托管前端：
+
+```bash
+sudo bash apps/api/deploy/serve-site.sh 43.138.129.217
+# 网站: https://43.138.129.217/
+# API:  https://43.138.129.217/api
+```
+
+脚本会构建静态站点到 `/opt/arcade-site`，Caddy 将 `/api/*` 反向代理到 `127.0.0.1:8787`，其余路径提供 SPA 静态文件；旧的根路径 API 仍保留，GitHub Pages 不受影响。
+
+`setup-lighthouse.sh` 会：
 
 - 安装 Node.js 24、Git、Caddy
 - 把仓库拉到 `/opt/arcade` 并构建 `@arcade/api`
