@@ -118,6 +118,31 @@ describe("ProgressService", () => {
     );
   });
 
+  it("unlocks the gamepad achievement for gamepad runs", () => {
+    const { progress, leaderboard } = setup();
+
+    const run = leaderboard.createRun({
+      gameId: "snake",
+      mode: "normal",
+      userId: "u1",
+      now: 1000,
+    });
+    leaderboard.submitScore({
+      runId: run.runId,
+      runToken: run.runToken,
+      score: 10,
+      durationMs: 2000,
+      inputMode: "gamepad",
+      now: 2000,
+    });
+
+    const result = progress.recordResult({ userId: "u1", now: 3000 });
+    expect(result.unlocked.map((achievement) => achievement.code)).toContain(
+      "gamepad_run",
+    );
+    expect(progress.getProfile("u1", 3000).gamepadRuns).toBe(1);
+  });
+
   it("does not grant achievements to anonymous runs", () => {
     const { progress, leaderboard } = setup();
     const run = leaderboard.createRun({ gameId: "snake", now: 1000 });

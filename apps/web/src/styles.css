@@ -156,6 +156,7 @@ button:hover {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -592,6 +593,117 @@ html[data-theme="theme-midnight"] body {
   display: flex;
   gap: 10px;
   margin-top: 14px;
+}
+
+.settings-page {
+  max-width: 760px;
+}
+
+.settings-head {
+  margin: 16px 0 24px;
+}
+
+.settings-card {
+  margin: 18px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.settings-card h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.settings-status {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.settings-pads {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.settings-field select {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #0f141c;
+  color: var(--text);
+  font: inherit;
+}
+
+.settings-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.bindings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bindings li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #0f141c;
+  font-size: 13px;
+}
+
+.bindings__action {
+  width: 90px;
+  color: var(--muted);
+}
+
+.bindings code {
+  flex: 1;
+}
+
+.bindings button {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.settings-notes {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.gamepad-hint {
+  margin: 12px 0;
+  color: var(--accent);
+  font-size: 13px;
 }
 
 .game-frame {

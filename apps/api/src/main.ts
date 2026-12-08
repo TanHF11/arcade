@@ -10,6 +10,7 @@ import { ProgressService } from "./progress.js";
 import { RateLimiter } from "./rateLimit.js";
 import { createApiServer } from "./server.js";
 import { LeaderboardService } from "./service.js";
+import { SettingsService } from "./settings.js";
 import { ShopService } from "./shop.js";
 
 const port = Number(process.env.PORT ?? 8787);
@@ -34,6 +35,7 @@ const saves = new CloudSaveService(db);
 const progress = new ProgressService(db);
 const shop = new ShopService(db, progress);
 const activities = new ActivitiesService(db, progress);
+const settings = new SettingsService(db);
 const server = createApiServer({
   service,
   auth,
@@ -41,6 +43,7 @@ const server = createApiServer({
   progress,
   shop,
   activities,
+  settings,
   adminToken: process.env.ADMIN_TOKEN,
   allowedOrigins,
   rateLimiter: new RateLimiter(120, 60_000),

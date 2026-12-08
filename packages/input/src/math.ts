@@ -20,3 +20,23 @@ export function normalizeAxis(x: number, y: number): { x: number; y: number } {
   }
   return { x: x / length, y: y / length };
 }
+
+/** 触发手柄震动；不支持时静默忽略。intensity 会被限制在 0–1。 */
+export function rumble(
+  gamepad: Gamepad,
+  intensity: number,
+  durationMs = 120,
+): void {
+  const actuator = gamepad.vibrationActuator;
+  if (actuator === undefined || typeof actuator.playEffect !== "function") {
+    return;
+  }
+
+  const strength = Math.min(Math.max(intensity, 0), 1);
+  void actuator.playEffect("dual-rumble", {
+    duration: durationMs,
+    startDelay: 0,
+    strongMagnitude: strength,
+    weakMagnitude: strength * 0.6,
+  });
+}

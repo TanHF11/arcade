@@ -7,6 +7,7 @@ import type { CloudSaveService } from "./cloudSave.js";
 import type { ProgressService } from "./progress.js";
 import type { RateLimiter } from "./rateLimit.js";
 import { isInputMode, type LeaderboardService } from "./service.js";
+import type { SettingsService } from "./settings.js";
 import type { ShopService } from "./shop.js";
 
 export interface ApiServerOptions {
@@ -16,6 +17,7 @@ export interface ApiServerOptions {
   progress: ProgressService;
   shop: ShopService;
   activities: ActivitiesService;
+  settings: SettingsService;
   adminToken?: string;
   allowedOrigins: readonly string[];
   rateLimiter?: RateLimiter;
@@ -278,6 +280,37 @@ async function handle(
         balance: options.progress.getBalance(user.id),
         items: options.shop.list(user.id),
       });
+      return;
+    }
+
+    if (url.pathname === "/settings/input") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+
+      if (request.method === "GET") {
+        sendJson(response, 200, {
+          ok: true,
+          settings: options.settings.getInput(user.id),
+        });
+        return;
+      }
+
+      if (request.method === "PUT") {
+        const body = await readJson(request);
+        const saved = options.settings.saveInput(user.id, body);
+        if (saved === null) {
+          sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+        } else {
+          sendJson(response, 200, { ok: true, settings: saved });
+        }
+        return;
+      }
+
+      sendJson(response, 405, { ok: false, error: "method not allowed" });
       return;
     }
 

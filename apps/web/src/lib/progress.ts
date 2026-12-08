@@ -29,6 +29,7 @@ export interface ProfileData {
   ownedItems: string[];
   equipped: Record<string, string>;
   activities: ActivityView[];
+  gamepadRuns: number;
 }
 
 export interface WalletTransaction {
@@ -90,6 +91,7 @@ export async function fetchProfile(): Promise<ProfileData | null> {
     activities: Array.isArray(result.body.activities)
       ? result.body.activities
       : [],
+    gamepadRuns: result.body.gamepadRuns ?? 0,
   };
 }
 

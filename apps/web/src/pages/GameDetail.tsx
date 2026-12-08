@@ -1,6 +1,7 @@
 import { Leaderboard } from "../components/Leaderboard";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
 import { utcDateString } from "../lib/daily";
+import { useGamepadStatus } from "../lib/gamepad";
 import { enterFullscreenWithOrientation, prefersCoarsePointer } from "../lib/orientation";
 
 export interface GameDetailProps {
@@ -11,6 +12,8 @@ export interface GameDetailProps {
 }
 
 export function GameDetail({ game, onPlay, onDaily, onBack }: GameDetailProps) {
+  const gamepad = useGamepadStatus();
+
   const start = (): void => {
     // 在用户手势内请求全屏并锁定方向；不支持时由容器给出横屏提示。
     if (prefersCoarsePointer()) {
@@ -51,6 +54,12 @@ export function GameDetail({ game, onPlay, onDaily, onBack }: GameDetailProps) {
           </span>
         ))}
       </div>
+
+      {gamepad.connected > 0 && (
+        <p className="gamepad-hint">
+          已连接 {gamepad.connected} 个手柄 · 推荐有线 / 2.4G，蓝牙延迟可能影响手感
+        </p>
+      )}
 
       <dl className="meta-grid">
         <div>

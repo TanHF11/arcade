@@ -40,6 +40,12 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
     description: "累计完成 3 局",
     reward: 30,
   },
+  {
+    code: "gamepad_run",
+    name: "手柄玩家",
+    description: "使用手柄完成一局",
+    reward: 30,
+  },
 ];
 
 const DAILY_COINS = 10;
@@ -54,6 +60,7 @@ export interface ProfileView {
   unlockedCount: number;
   achievements: AchievementView[];
   dailyClaimed: boolean;
+  gamepadRuns: number;
 }
 
 export interface WalletTransaction {
@@ -73,6 +80,7 @@ interface StatsRow {
   runs: number;
   max_score: number | null;
   daily_runs: number;
+  gamepad_runs: number;
 }
 
 interface UnlockRow {
@@ -198,6 +206,7 @@ export class ProgressService {
       score_500: (stats.max_score ?? 0) >= 500,
       daily_run: stats.daily_runs >= 1,
       three_runs: stats.runs >= 3,
+      gamepad_run: stats.gamepad_runs >= 1,
     };
 
     const unlocked: AchievementDefinition[] = [];
@@ -260,6 +269,7 @@ export class ProgressService {
         "daily",
         `daily:${utcDateString(now)}`,
       ),
+      gamepadRuns: this.stats(userId).gamepad_runs,
     };
   }
 
@@ -291,7 +301,7 @@ export class ProgressService {
   private stats(userId: string): StatsRow {
     const row = this.db
       .prepare(
-        "SELECT COUNT(*) AS runs, MAX(s.score) AS max_score, SUM(CASE WHEN r.mode = 'daily' THEN 1 ELSE 0 END) AS daily_runs FROM scores s JOIN runs r ON r.id = s.run_id WHERE r.user_id = ?",
+        "SELECT COUNT(*) AS runs, MAX(s.score) AS max_score, SUM(CASE WHEN r.mode = 'daily' THEN 1 ELSE 0 END) AS daily_runs, SUM(CASE WHEN s.input_mode = 'gamepad' THEN 1 ELSE 0 END) AS gamepad_runs FROM scores s JOIN runs r ON r.id = s.run_id WHERE r.user_id = ?",
       )
       .get(userId) as unknown as StatsRow | undefined;
 
@@ -299,6 +309,7 @@ export class ProgressService {
       runs: row?.runs ?? 0,
       max_score: row?.max_score ?? null,
       daily_runs: row?.daily_runs ?? 0,
+      gamepad_runs: row?.gamepad_runs ?? 0,
     };
   }
 

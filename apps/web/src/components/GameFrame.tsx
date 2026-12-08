@@ -6,7 +6,6 @@ import {
   type InitPayload,
   type OverPayload,
 } from "@arcade/bridge";
-import { DEFAULT_INPUT_MAP } from "@arcade/input";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -22,6 +21,7 @@ import {
 import { analytics } from "../lib/analytics";
 import { fetchCloudSave, putCloudSave } from "../lib/cloudSave";
 import { getDeviceId } from "../lib/device";
+import { buildInputMap, fetchInputSettings } from "../lib/inputSettings";
 import { createRun, submitScore, type RunTicket } from "../lib/leaderboard";
 import {
   enterFullscreenWithOrientation,
@@ -198,13 +198,15 @@ export function GameFrame({
           cloudSaveUpdatedAt.current = null;
         }
 
+        const inputSettings = await fetchInputSettings();
+
         const payload: InitPayload = {
           runId: ticket?.runId ?? crypto.randomUUID(),
           runToken: ticket?.runToken ?? "dev-token",
           mode,
           seed: ticket?.seed ?? fallbackSeed,
           player: { id: "guest", nickname: "游客", isGuest: true },
-          inputMap: DEFAULT_INPUT_MAP,
+          inputMap: buildInputMap(inputSettings),
           save: initialSave,
           config: {
             locale: navigator.language,

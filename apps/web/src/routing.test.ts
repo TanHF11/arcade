@@ -48,6 +48,10 @@ describe("parseRoute", () => {
     expect(parseRoute("#/shop")).toEqual({ name: "shop" });
   });
 
+  it("parses the settings route", () => {
+    expect(parseRoute("#/settings")).toEqual({ name: "settings" });
+  });
+
   it("round-trips through routeToHash", () => {
     const detail = { name: "detail" as const, slug: "neon-dodge" };
     const play = { name: "play" as const, slug: "neon-dodge", daily: false };

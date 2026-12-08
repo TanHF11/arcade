@@ -89,6 +89,7 @@ npm run dev:api
 - `GET /saves/:gameId`、`PUT /saves/:gameId`、`DELETE /saves/:gameId`（云存档，需登录）
 - `GET /profile`、`POST /wallet/daily`、`GET /wallet/transactions`（成就 / 街机币，需登录）
 - `GET /shop`、`POST /shop/:itemId/buy`、`POST /profile/equip`（商店 / 外观，需登录）
+- `GET /settings/input`、`PUT /settings/input`（输入设置云同步，需登录）
 - `GET /activities`、`POST /activities/:id/claim`（活动，需登录领取）
 - `GET/POST /admin/activities`（后台配置，需 `ADMIN_TOKEN` + `x-admin-token`）
 - `POST /runs`（`mode=daily` 时由服务端按 UTC 日期生成种子）、`POST /scores`

@@ -152,6 +152,14 @@ export function openDatabase(path: string): DatabaseSyncType {
       claimed_at INTEGER NOT NULL,
       PRIMARY KEY (user_id, activity_id)
     );
+
+    CREATE TABLE IF NOT EXISTS user_settings (
+      user_id TEXT NOT NULL,
+      key TEXT NOT NULL,
+      data TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, key)
+    );
   `);
 
   // 兼容旧库：把游玩记录关联到账号，用于成就与街机币。

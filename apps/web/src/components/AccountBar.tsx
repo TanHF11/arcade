@@ -5,9 +5,15 @@ export interface AccountBarProps {
   onAuth: (mode: "login" | "register") => void;
   onPassport: () => void;
   onShop: () => void;
+  onSettings: () => void;
 }
 
-export function AccountBar({ onAuth, onPassport, onShop }: AccountBarProps) {
+export function AccountBar({
+  onAuth,
+  onPassport,
+  onShop,
+  onSettings,
+}: AccountBarProps) {
   const { user, loading, enabled, logout } = useAuth();
   const cosmetics = useCosmetics();
 
@@ -43,6 +49,9 @@ export function AccountBar({ onAuth, onPassport, onShop }: AccountBarProps) {
         <button type="button" onClick={onShop}>
           商店
         </button>
+        <button type="button" onClick={onSettings}>
+          设置
+        </button>
         <button type="button" onClick={() => onAuth("register")}>
           登录 / 注册
         </button>
@@ -58,6 +67,9 @@ export function AccountBar({ onAuth, onPassport, onShop }: AccountBarProps) {
       </button>
       <button type="button" onClick={onShop}>
         商店
+      </button>
+      <button type="button" onClick={onSettings}>
+        设置
       </button>
       <button type="button" onClick={() => void logout()}>
         退出

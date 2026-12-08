@@ -7,6 +7,7 @@ import { AuthPage } from "./pages/AuthPage";
 import { Lobby } from "./pages/Lobby";
 import { PassportPage } from "./pages/PassportPage";
 import { Play } from "./pages/Play";
+import { SettingsPage } from "./pages/SettingsPage";
 import { ShopPage } from "./pages/ShopPage";
 import { useRoute } from "./routing";
 
@@ -50,6 +51,10 @@ function RoutedContent() {
         onPassport={() => navigate({ name: "passport" })}
       />
     );
+  }
+
+  if (route.name === "settings") {
+    return <SettingsPage onBack={() => navigate({ name: "lobby" })} />;
   }
 
   const game = findGame(route.slug);
@@ -113,6 +118,7 @@ export function App() {
           }}
           onPassport={() => navigate({ name: "passport" })}
           onShop={() => navigate({ name: "shop" })}
+          onSettings={() => navigate({ name: "settings" })}
         />
       </div>
       <Suspense fallback={<p className="loading">加载中…</p>}>

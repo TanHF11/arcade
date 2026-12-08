@@ -127,6 +127,10 @@ export function PassportPage({ onBack, onShop }: PassportPageProps) {
                 {profile.unlockedCount}/{profile.achievements.length}
               </strong>
             </div>
+            <div className="passport__stat">
+              <span>手柄局数</span>
+              <strong>{profile.gamepadRuns}</strong>
+            </div>
             <button
               type="button"
               className="primary"
