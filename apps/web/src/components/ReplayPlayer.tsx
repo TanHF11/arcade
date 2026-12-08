@@ -40,6 +40,7 @@ export function ReplayPlayer({ game, replay }: ReplayPlayerProps) {
     });
 
     let handshaken = false;
+    let endTimer: ReturnType<typeof setTimeout> | undefined;
     bridge.start();
 
     const unsubscribe = [
@@ -67,6 +68,10 @@ export function ReplayPlayer({ game, replay }: ReplayPlayerProps) {
           bridge.send("host:init", payload);
           bridge.send("host:replayPlay", { replay });
           setStatus("回放中…");
+          endTimer = setTimeout(
+            () => setStatus("回放结束"),
+            (replay.totalTicks / Math.max(1, replay.tickRate)) * 1000 + 800,
+          );
         } catch (error) {
           setStatus(
             error instanceof Error ? error.message : "回放启动失败",
@@ -77,6 +82,9 @@ export function ReplayPlayer({ game, replay }: ReplayPlayerProps) {
     ];
 
     return () => {
+      if (endTimer !== undefined) {
+        clearTimeout(endTimer);
+      }
       for (const off of unsubscribe) {
         off();
       }

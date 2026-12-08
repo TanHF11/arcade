@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { ReplayPlayer } from "../components/ReplayPlayer";
-import type { GameMeta } from "../games";
+import { supportsReplay, type GameMeta } from "../games";
 import { fetchTopReplay, type ReplayView } from "../lib/replay";
 
 export interface ReplayPageProps {
@@ -42,20 +42,26 @@ export function ReplayPage({ game, onBack }: ReplayPageProps) {
         </div>
       </header>
 
-      {state === "loading" && <p className="leaderboard__hint">加载回放…</p>}
-      {state === "empty" && (
+      {!supportsReplay(game.slug) ? (
+        <p className="leaderboard__hint">
+          这款游戏暂未接入回放容器，先玩其余支持回放的机台吧。
+        </p>
+      ) : state === "loading" ? (
+        <p className="leaderboard__hint">加载回放…</p>
+      ) : state === "empty" ? (
         <p className="leaderboard__hint">
           这个游戏还没有回放。先完成一局，榜一成绩会自动附带输入日志。
         </p>
-      )}
-      {replay !== null && state === "ready" && (
-        <>
-          <p className="replay-page__meta">
-            榜一 {replay.player} · {replay.score} 分 ·{" "}
-            {new Date(replay.createdAt).toLocaleString()}
-          </p>
-          <ReplayPlayer game={game} replay={replay.replay} />
-        </>
+      ) : (
+        replay !== null && (
+          <>
+            <p className="replay-page__meta">
+              榜一 {replay.player} · {replay.score} 分 ·{" "}
+              {new Date(replay.createdAt).toLocaleString()}
+            </p>
+            <ReplayPlayer game={game} replay={replay.replay} />
+          </>
+        )
       )}
     </section>
   );
