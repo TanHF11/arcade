@@ -198,8 +198,31 @@ VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
 
 仓库已提供：
 
+- `apps/api/deploy/setup-lighthouse.sh`：一键安装 Node 24 / Caddy / systemd 并构建 API
 - `apps/api/deploy/arcade-api.service`：systemd 服务
 - `apps/api/deploy/nginx.conf.example`：Nginx 反向代理
+
+### 一键部署（推荐）
+
+先在 Lighthouse 防火墙放行 `22`、`80`、`443`，然后用 root 执行：
+
+```bash
+# 没有域名：自动使用 <公网IP>.sslip.io + Caddy 自动 HTTPS
+sudo bash apps/api/deploy/setup-lighthouse.sh
+
+# 已有域名（A 记录已指向服务器）
+sudo bash apps/api/deploy/setup-lighthouse.sh api.example.com
+```
+
+脚本会：
+
+- 安装 Node.js 24、Git、Caddy
+- 把仓库拉到 `/opt/arcade` 并构建 `@arcade/api`
+- 创建 `arcade` 用户、SQLite 数据目录与 `.env`（自动生成 `ADMIN_TOKEN`）
+- 启动 `arcade-api` systemd 服务与 Caddy HTTPS
+- 输出并自检 `https://<域名>/health`
+
+### 手动步骤
 
 ### 1. 购买与网络
 
