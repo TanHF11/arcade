@@ -2,16 +2,21 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { Server } from "node:http";
 
 import type { AuthReason, AuthService } from "./auth.js";
+import type { ActivitiesService } from "./activities.js";
 import type { CloudSaveService } from "./cloudSave.js";
 import type { ProgressService } from "./progress.js";
 import type { RateLimiter } from "./rateLimit.js";
 import { isInputMode, type LeaderboardService } from "./service.js";
+import type { ShopService } from "./shop.js";
 
 export interface ApiServerOptions {
   service: LeaderboardService;
   auth: AuthService;
   saves: CloudSaveService;
   progress: ProgressService;
+  shop: ShopService;
+  activities: ActivitiesService;
+  adminToken?: string;
   allowedOrigins: readonly string[];
   rateLimiter?: RateLimiter;
 }
@@ -223,6 +228,8 @@ async function handle(
         ok: true,
         user,
         ...options.progress.getProfile(user.id),
+        ...options.shop.getState(user.id),
+        activities: options.activities.listForUser(user.id),
       });
       return;
     }
@@ -256,6 +263,169 @@ async function handle(
         ok: true,
         transactions: options.progress.listTransactions(user.id, limit),
       });
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/shop") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      sendJson(response, 200, {
+        ok: true,
+        balance: options.progress.getBalance(user.id),
+        items: options.shop.list(user.id),
+      });
+      return;
+    }
+
+    const buyMatch = /^\/shop\/([^/]+)\/buy$/.exec(url.pathname);
+    if (request.method === "POST" && buyMatch !== null) {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+
+      const result = options.shop.buy(
+        user.id,
+        decodeURIComponent(buyMatch[1] ?? ""),
+      );
+
+      if (result.ok) {
+        sendJson(response, 200, result);
+      } else {
+        const status =
+          result.reason === "NOT_FOUND"
+            ? 404
+            : result.reason === "INSUFFICIENT_FUNDS"
+              ? 409
+              : 409;
+        sendJson(response, status, result);
+      }
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/profile/equip") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+
+      const body = await readJson(request);
+      if (
+        !isRecord(body) ||
+        typeof body.slot !== "string" ||
+        (body.itemId !== null && typeof body.itemId !== "string")
+      ) {
+        sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+        return;
+      }
+
+      const result = options.shop.equip(
+        user.id,
+        body.slot,
+        body.itemId as string | null,
+      );
+      if (result.ok) {
+        sendJson(response, 200, result);
+      } else {
+        sendJson(response, result.reason === "NOT_FOUND" ? 404 : 400, result);
+      }
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/activities") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      const activities =
+        user === null
+          ? options.activities.listPublic()
+          : options.activities.listForUser(user.id);
+      sendJson(response, 200, { ok: true, activities });
+      return;
+    }
+
+    const claimMatch = /^\/activities\/([^/]+)\/claim$/.exec(url.pathname);
+    if (request.method === "POST" && claimMatch !== null) {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+
+      const result = options.activities.claim(
+        user.id,
+        decodeURIComponent(claimMatch[1] ?? ""),
+      );
+
+      if (result.ok) {
+        sendJson(response, 200, result);
+      } else {
+        sendJson(response, result.reason === "NOT_FOUND" ? 404 : 409, result);
+      }
+      return;
+    }
+
+    if (url.pathname === "/admin/activities") {
+      if (options.adminToken === undefined) {
+        sendJson(response, 404, { ok: false, error: "not found" });
+        return;
+      }
+      if (request.headers["x-admin-token"] !== options.adminToken) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHORIZED" });
+        return;
+      }
+
+      if (request.method === "GET") {
+        sendJson(response, 200, {
+          ok: true,
+          activities: options.activities.listAll(),
+        });
+        return;
+      }
+
+      if (request.method === "POST") {
+        const body = await readJson(request);
+        if (
+          !isRecord(body) ||
+          typeof body.name !== "string" ||
+          typeof body.description !== "string" ||
+          typeof body.startsAt !== "number" ||
+          typeof body.endsAt !== "number" ||
+          typeof body.rewardCoins !== "number" ||
+          body.endsAt <= body.startsAt ||
+          body.rewardCoins < 0
+        ) {
+          sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+          return;
+        }
+
+        const activity = options.activities.create({
+          name: body.name,
+          description: body.description,
+          startsAt: body.startsAt,
+          endsAt: body.endsAt,
+          rewardCoins: body.rewardCoins,
+          id: typeof body.id === "string" ? body.id : undefined,
+        });
+        sendJson(response, 201, { ok: true, activity });
+        return;
+      }
+
+      sendJson(response, 405, { ok: false, error: "method not allowed" });
       return;
     }
 

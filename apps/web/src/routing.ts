@@ -5,9 +5,10 @@ export type Route =
   | { name: "detail"; slug: string }
   | { name: "play"; slug: string; daily: boolean }
   | { name: "auth"; mode: "login" | "register" }
-  | { name: "passport" };
+  | { name: "passport" }
+  | { name: "shop" };
 
-/** 解析 `#/games/:slug`、`#/play/:slug[/daily]`、`#/auth[/register]`、`#/passport`。 */
+/** 解析 `#/games/:slug`、`#/play/:slug[/daily]`、`#/auth[/register]`、`#/passport`、`#/shop`。 */
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, "").replace(/^\/+/, "");
   const parts = path.split("/").filter((part) => part.length > 0);
@@ -24,6 +25,9 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === "passport") {
     return { name: "passport" };
   }
+  if (parts[0] === "shop") {
+    return { name: "shop" };
+  }
   return { name: "lobby" };
 }
 
@@ -37,6 +41,8 @@ export function routeToHash(route: Route): string {
       return route.mode === "register" ? "#/auth/register" : "#/auth";
     case "passport":
       return "#/passport";
+    case "shop":
+      return "#/shop";
     case "lobby":
       return "#/";
   }

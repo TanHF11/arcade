@@ -44,6 +44,7 @@ export interface GameFrameProps {
   heartbeatTimeoutMs?: number;
   onReady?: (capabilities: Capabilities) => void;
   onOver?: (result: OverPayload) => void;
+  onScore?: (rank: number | null) => void;
   onExit?: () => void;
 }
 
@@ -72,6 +73,7 @@ export function GameFrame({
   heartbeatTimeoutMs = 10_000,
   onReady,
   onOver,
+  onScore,
   onExit,
 }: GameFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -86,10 +88,10 @@ export function GameFrame({
   const [reloadKey, setReloadKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const callbacks = useRef({ onReady, onOver, onExit });
+  const callbacks = useRef({ onReady, onOver, onScore, onExit });
   useEffect(() => {
-    callbacks.current = { onReady, onOver, onExit };
-  }, [onReady, onOver, onExit]);
+    callbacks.current = { onReady, onOver, onScore, onExit };
+  }, [onReady, onOver, onScore, onExit]);
 
   const activeRunId = useRef<string | null>(null);
   const cloudSaveUpdatedAt = useRef<number | null>(null);
@@ -259,6 +261,10 @@ export function GameFrame({
             durationMs: payload.durationMs,
             inputMode: payload.inputMode,
           });
+
+          callbacks.current.onScore?.(
+            result !== null && result.ok ? result.rank : null,
+          );
 
           if (result === null) {
             bridge.respond(envelope, "host:score:ok", {});

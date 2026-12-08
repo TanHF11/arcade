@@ -305,6 +305,11 @@ button:hover {
 }
 
 .passport__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
   margin: 16px 0 24px;
 }
 
@@ -431,6 +436,162 @@ button:hover {
 .ledger__date {
   color: var(--muted);
   font-size: 12px;
+}
+
+.account__name--frame-neon {
+  border: 1px solid #5eead4;
+  box-shadow: 0 0 10px rgba(94, 234, 212, 0.45);
+}
+
+.account__name--frame-gold {
+  border: 1px solid #facc15;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+  color: #facc15;
+}
+
+.account__name--frame-pixel {
+  border: 2px dashed #a78bfa;
+  border-radius: 4px;
+}
+
+html[data-theme="theme-midnight"] body {
+  background: radial-gradient(circle at 20% -10%, #2a1b4a 0%, #0b0e14 60%);
+}
+
+.shop {
+  max-width: 920px;
+}
+
+.shop__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0 24px;
+}
+
+.shop__side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shop__balance {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.item-card--equipped {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.3);
+}
+
+.item-card__preview {
+  color: var(--accent);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.item-card__title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.item-card__title span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.item-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.item-card__price {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.item-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.activity p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.activity span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.share-card {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.share-card h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.share-card canvas {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  border-radius: 12px;
+}
+
+.share-card__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 .game-frame {

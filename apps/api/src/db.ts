@@ -112,6 +112,46 @@ export function openDatabase(path: string): DatabaseSyncType {
 
     CREATE INDEX IF NOT EXISTS idx_wallet_txns_user
       ON wallet_txns (user_id, id DESC);
+
+    CREATE TABLE IF NOT EXISTS items (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL,
+      type TEXT NOT NULL,
+      price INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS user_items (
+      user_id TEXT NOT NULL,
+      item_id TEXT NOT NULL,
+      purchased_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, item_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS equipped (
+      user_id TEXT NOT NULL,
+      slot TEXT NOT NULL,
+      item_id TEXT NOT NULL,
+      equipped_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, slot)
+    );
+
+    CREATE TABLE IF NOT EXISTS activities (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL,
+      starts_at INTEGER NOT NULL,
+      ends_at INTEGER NOT NULL,
+      reward_coins INTEGER NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS user_activities (
+      user_id TEXT NOT NULL,
+      activity_id TEXT NOT NULL,
+      claimed_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, activity_id)
+    );
   `);
 
   // 兼容旧库：把游玩记录关联到账号，用于成就与街机币。

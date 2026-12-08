@@ -88,6 +88,9 @@ npm run dev:api
 - `POST /auth/guest`、`POST /auth/register`、`POST /auth/login`、`POST /auth/logout`、`GET /auth/me`
 - `GET /saves/:gameId`、`PUT /saves/:gameId`、`DELETE /saves/:gameId`（云存档，需登录）
 - `GET /profile`、`POST /wallet/daily`、`GET /wallet/transactions`（成就 / 街机币，需登录）
+- `GET /shop`、`POST /shop/:itemId/buy`、`POST /profile/equip`（商店 / 外观，需登录）
+- `GET /activities`、`POST /activities/:id/claim`（活动，需登录领取）
+- `GET/POST /admin/activities`（后台配置，需 `ADMIN_TOKEN` + `x-admin-token`）
 - `POST /runs`（`mode=daily` 时由服务端按 UTC 日期生成种子）、`POST /scores`
 - `GET /leaderboards/:gameId?mode=normal|daily&date=YYYY-MM-DD`
 - `GET /health`
@@ -112,7 +115,17 @@ VITE_LEADERBOARD_API=https://api.example.com npm run build:site
   - `PORT`（默认 8787）
   - `DB_PATH`（SQLite 文件路径，默认 `apps/api/data/arcade.db`）
   - `CORS_ORIGINS`（逗号分隔，必须包含站点 origin，如 `https://tanhf11.github.io`）
+  - `ADMIN_TOKEN`（可选；设置后启用活动配置接口）
 - 选型建议：Fly.io / Render / Railway + 持久卷；SQLite 单实例足够 M1。需要横向扩展时再换 Postgres。
+
+活动配置示例：
+
+```bash
+curl -X POST https://你的域名/admin/activities \
+  -H "content-type: application/json" \
+  -H "x-admin-token: $ADMIN_TOKEN" \
+  -d '{"name":"周末活动","description":"领取 50 街机币","startsAt":0,"endsAt":4102444800000,"rewardCoins":50}'
+```
 
 ### 一键部署配置
 

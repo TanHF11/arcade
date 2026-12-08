@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { claimActivity } from "../lib/activities";
 import { useAuth } from "../lib/authContext";
 import {
   REASON_LABEL,
@@ -12,11 +13,12 @@ import {
 
 export interface PassportPageProps {
   onBack: () => void;
+  onShop: () => void;
 }
 
 type LoadState = "loading" | "ready" | "error";
 
-export function PassportPage({ onBack }: PassportPageProps) {
+export function PassportPage({ onBack, onShop }: PassportPageProps) {
   const { user, loading, enabled } = useAuth();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
@@ -67,6 +69,20 @@ export function PassportPage({ onBack }: PassportPageProps) {
     }
   };
 
+  const claimActivityReward = async (activityId: string): Promise<void> => {
+    const result = await claimActivity(activityId);
+    if (result === null) {
+      setMessage("领取失败，请确认 API 已连接");
+    } else if (result.ok) {
+      setMessage(`+${result.reward} 街机币`);
+      await load();
+    } else if (result.reason === "ALREADY_CLAIMED") {
+      setMessage("这个活动已经领过了");
+    } else {
+      setMessage("活动暂时不可领取");
+    }
+  };
+
   return (
     <section className="passport">
       <button type="button" className="ghost" onClick={onBack}>
@@ -81,6 +97,9 @@ export function PassportPage({ onBack }: PassportPageProps) {
             {user?.type === "registered" ? user.username : "游客"} · 成就与街机币会随账号同步
           </p>
         </div>
+        <button type="button" className="primary" onClick={onShop}>
+          商店
+        </button>
       </header>
 
       {!enabled ? (
@@ -119,6 +138,33 @@ export function PassportPage({ onBack }: PassportPageProps) {
           </div>
 
           {message !== null && <p className="passport__message">{message}</p>}
+
+          {profile.activities.length > 0 && (
+            <>
+              <h2>活动</h2>
+              <ul className="activity-list">
+                {profile.activities.map((activity) => (
+                  <li key={activity.id} className="activity">
+                    <div>
+                      <strong>{activity.name}</strong>
+                      <p>{activity.description}</p>
+                      <span>
+                        +{activity.reward} 币 · 截止{" "}
+                        {new Date(activity.endsAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={activity.claimed}
+                      onClick={() => void claimActivityReward(activity.id)}
+                    >
+                      {activity.claimed ? "已领取" : "领取"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <h2>成就</h2>
           <div className="achievement-grid">

@@ -3,12 +3,14 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { openDatabase } from "./db.js";
+import { ActivitiesService } from "./activities.js";
 import { AuthService } from "./auth.js";
 import { CloudSaveService } from "./cloudSave.js";
 import { ProgressService } from "./progress.js";
 import { RateLimiter } from "./rateLimit.js";
 import { createApiServer } from "./server.js";
 import { LeaderboardService } from "./service.js";
+import { ShopService } from "./shop.js";
 
 const port = Number(process.env.PORT ?? 8787);
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,11 +32,16 @@ const service = new LeaderboardService(db);
 const auth = new AuthService(db);
 const saves = new CloudSaveService(db);
 const progress = new ProgressService(db);
+const shop = new ShopService(db, progress);
+const activities = new ActivitiesService(db, progress);
 const server = createApiServer({
   service,
   auth,
   saves,
   progress,
+  shop,
+  activities,
+  adminToken: process.env.ADMIN_TOKEN,
   allowedOrigins,
   rateLimiter: new RateLimiter(120, 60_000),
 });

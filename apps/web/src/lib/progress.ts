@@ -9,12 +9,26 @@ export interface AchievementView {
   unlockedAt: number | null;
 }
 
+export interface ActivityView {
+  id: string;
+  name: string;
+  description: string;
+  startsAt: number;
+  endsAt: number;
+  reward: number;
+  active: boolean;
+  claimed: boolean;
+}
+
 export interface ProfileData {
   balance: number;
   level: number;
   unlockedCount: number;
   achievements: AchievementView[];
   dailyClaimed: boolean;
+  ownedItems: string[];
+  equipped: Record<string, string>;
+  activities: ActivityView[];
 }
 
 export interface WalletTransaction {
@@ -66,6 +80,16 @@ export async function fetchProfile(): Promise<ProfileData | null> {
     unlockedCount: result.body.unlockedCount ?? 0,
     achievements: result.body.achievements,
     dailyClaimed: result.body.dailyClaimed ?? false,
+    ownedItems: Array.isArray(result.body.ownedItems)
+      ? result.body.ownedItems
+      : [],
+    equipped:
+      result.body.equipped !== null && typeof result.body.equipped === "object"
+        ? result.body.equipped
+        : {},
+    activities: Array.isArray(result.body.activities)
+      ? result.body.activities
+      : [],
   };
 }
 

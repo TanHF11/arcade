@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { GameFrame } from "../components/GameFrame";
 import { Leaderboard } from "../components/Leaderboard";
+import { ShareCard } from "../components/ShareCard";
 import { utcDateString } from "../lib/daily";
 import { INPUT_MODE_LABEL, type GameMeta } from "../games";
 import { exitFullscreenAndUnlock } from "../lib/orientation";
@@ -16,6 +17,7 @@ export interface PlayProps {
 
 export function Play({ game, mode, onBack }: PlayProps) {
   const [result, setResult] = useState<OverPayload | null>(null);
+  const [rank, setRank] = useState<number | null>(null);
   const [playKey, setPlayKey] = useState(0);
 
   useEffect(() => {
@@ -25,6 +27,7 @@ export function Play({ game, mode, onBack }: PlayProps) {
   const replay = (): void => {
     analytics.track("game_replay", { gameId: game.slug, mode });
     setResult(null);
+    setRank(null);
     setPlayKey((key) => key + 1);
   };
 
@@ -54,6 +57,7 @@ export function Play({ game, mode, onBack }: PlayProps) {
         mode={mode}
         onExit={exit}
         onOver={setResult}
+        onScore={setRank}
       />
 
       {result !== null && (
@@ -76,6 +80,15 @@ export function Play({ game, mode, onBack }: PlayProps) {
             </button>
           </div>
         </div>
+      )}
+
+      {result !== null && (
+        <ShareCard
+          gameTitle={game.title}
+          score={result.score}
+          rank={rank}
+          inputMode={result.inputMode}
+        />
       )}
 
       {result !== null && (

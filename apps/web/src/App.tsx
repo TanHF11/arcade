@@ -1,11 +1,13 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 
 import { AccountBar } from "./components/AccountBar";
 import { findGame } from "./games";
+import { useCosmetics } from "./lib/cosmetics";
 import { AuthPage } from "./pages/AuthPage";
 import { Lobby } from "./pages/Lobby";
 import { PassportPage } from "./pages/PassportPage";
 import { Play } from "./pages/Play";
+import { ShopPage } from "./pages/ShopPage";
 import { useRoute } from "./routing";
 
 const GameDetail = lazy(() =>
@@ -33,7 +35,21 @@ function RoutedContent() {
   }
 
   if (route.name === "passport") {
-    return <PassportPage onBack={() => navigate({ name: "lobby" })} />;
+    return (
+      <PassportPage
+        onBack={() => navigate({ name: "lobby" })}
+        onShop={() => navigate({ name: "shop" })}
+      />
+    );
+  }
+
+  if (route.name === "shop") {
+    return (
+      <ShopPage
+        onBack={() => navigate({ name: "lobby" })}
+        onPassport={() => navigate({ name: "passport" })}
+      />
+    );
   }
 
   const game = findGame(route.slug);
@@ -76,6 +92,11 @@ function RoutedContent() {
 
 export function App() {
   const [, navigate] = useRoute();
+  const cosmetics = useCosmetics();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = cosmetics.theme ?? "";
+  }, [cosmetics.theme]);
 
   return (
     <main className="shell">
@@ -91,6 +112,7 @@ export function App() {
             navigate({ name: "auth", mode });
           }}
           onPassport={() => navigate({ name: "passport" })}
+          onShop={() => navigate({ name: "shop" })}
         />
       </div>
       <Suspense fallback={<p className="loading">加载中…</p>}>

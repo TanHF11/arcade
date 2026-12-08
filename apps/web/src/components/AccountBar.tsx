@@ -1,12 +1,15 @@
 import { useAuth } from "../lib/authContext";
+import { useCosmetics } from "../lib/cosmetics";
 
 export interface AccountBarProps {
   onAuth: (mode: "login" | "register") => void;
   onPassport: () => void;
+  onShop: () => void;
 }
 
-export function AccountBar({ onAuth, onPassport }: AccountBarProps) {
+export function AccountBar({ onAuth, onPassport, onShop }: AccountBarProps) {
   const { user, loading, enabled, logout } = useAuth();
+  const cosmetics = useCosmetics();
 
   if (!enabled) {
     return <span className="account__hint">账号未配置（本地模式）</span>;
@@ -26,12 +29,19 @@ export function AccountBar({ onAuth, onPassport }: AccountBarProps) {
     );
   }
 
+  const nameClass = `account__name ${
+    cosmetics.frame !== null ? `account__name--${cosmetics.frame}` : ""
+  }`;
+
   if (user.type === "guest") {
     return (
       <div className="account">
-        <span className="account__name">游客</span>
+        <span className={nameClass}>游客</span>
         <button type="button" onClick={onPassport}>
           护照
+        </button>
+        <button type="button" onClick={onShop}>
+          商店
         </button>
         <button type="button" onClick={() => onAuth("register")}>
           登录 / 注册
@@ -42,9 +52,12 @@ export function AccountBar({ onAuth, onPassport }: AccountBarProps) {
 
   return (
     <div className="account">
-      <span className="account__name">{user.username}</span>
+      <span className={nameClass}>{user.username}</span>
       <button type="button" onClick={onPassport}>
         护照
+      </button>
+      <button type="button" onClick={onShop}>
+        商店
       </button>
       <button type="button" onClick={() => void logout()}>
         退出

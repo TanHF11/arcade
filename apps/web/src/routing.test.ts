@@ -44,6 +44,10 @@ describe("parseRoute", () => {
     expect(parseRoute("#/passport")).toEqual({ name: "passport" });
   });
 
+  it("parses the shop route", () => {
+    expect(parseRoute("#/shop")).toEqual({ name: "shop" });
+  });
+
   it("round-trips through routeToHash", () => {
     const detail = { name: "detail" as const, slug: "neon-dodge" };
     const play = { name: "play" as const, slug: "neon-dodge", daily: false };
