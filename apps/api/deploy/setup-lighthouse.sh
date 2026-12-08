@@ -4,7 +4,7 @@ set -euo pipefail
 # 腾讯云 Lighthouse / Ubuntu 一键部署脚本
 # 用法：
 #   sudo bash apps/api/deploy/setup-lighthouse.sh [域名]
-#   sudo bash apps/api/deploy/setup-lighthouse.sh              # 自动使用 <公网IP>.sslip.io
+#   sudo bash apps/api/deploy/setup-lighthouse.sh              # 无域名时使用公网 IP + 6 天 IP 证书
 #   sudo bash apps/api/deploy/setup-lighthouse.sh api.example.com
 #
 # 可选环境变量：
@@ -27,16 +27,26 @@ CORS_ORIGINS="${CORS_ORIGINS:-https://tanhf11.github.io,http://localhost:5173,ht
 ACME_EMAIL="${ACME_EMAIL:-}"
 
 PUBLIC_IP="$(curl -4fsS --max-time 5 https://ifconfig.me || true)"
-DOMAIN="${1:-}"
-if [[ -z "$DOMAIN" ]]; then
-  if [[ -z "$PUBLIC_IP" ]]; then
-    echo "无法自动获取公网 IP，请显式传入域名：sudo bash $0 api.example.com" >&2
-    exit 1
-  fi
-  DOMAIN="${PUBLIC_IP}.sslip.io"
+HOST="${1:-}"
+if [[ -z "$HOST" ]]; then
+  HOST="$PUBLIC_IP"
+fi
+if [[ -z "$HOST" ]]; then
+  echo "无法自动获取公网 IP，请显式传入域名或 IP：sudo bash $0 <域名或IP>" >&2
+  exit 1
 fi
 
-echo "==> 目标 API: https://${DOMAIN}"
+if [[ "$HOST" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  SITE="https://${HOST}"
+  API_URL="https://${HOST}"
+  IP_MODE=1
+else
+  SITE="$HOST"
+  API_URL="https://${HOST}"
+  IP_MODE=0
+fi
+
+echo "==> 目标 API: ${API_URL}"
 echo "==> 仓库: ${REPO_URL} (${REPO_REF})"
 
 export DEBIAN_FRONTEND=noninteractive
@@ -114,12 +124,28 @@ if ! command -v caddy >/dev/null 2>&1; then
 fi
 
 {
-  if [[ -n "$ACME_EMAIL" ]]; then
+  if [[ "$IP_MODE" -eq 1 ]]; then
+    echo "{"
+    echo "  default_sni ${HOST}"
+    if [[ -n "$ACME_EMAIL" ]]; then
+      echo "  email ${ACME_EMAIL}"
+    fi
+    echo "}"
+  elif [[ -n "$ACME_EMAIL" ]]; then
     echo "{"
     echo "  email ${ACME_EMAIL}"
     echo "}"
   fi
-  echo "${DOMAIN} {"
+
+  echo "${SITE} {"
+  if [[ "$IP_MODE" -eq 1 ]]; then
+    echo "  tls {"
+    echo "    issuer acme {"
+    echo "      profile shortlived"
+    echo "      disable_tlsalpn_challenge"
+    echo "    }"
+    echo "  }"
+  fi
   echo "  encode gzip"
   echo "  reverse_proxy 127.0.0.1:${API_PORT}"
   echo "}"
@@ -135,17 +161,17 @@ fi
 
 echo "==> 验证 HTTPS（首次签发证书可能需要几十秒）"
 for _ in $(seq 1 30); do
-  if curl -fsS "https://${DOMAIN}/health" >/dev/null 2>&1; then
+  if curl -fsS "${API_URL}/health" >/dev/null 2>&1; then
     break
   fi
   sleep 2
 done
-curl -fsS "https://${DOMAIN}/health" || true
+curl -fsS "${API_URL}/health" || true
 echo
 
 echo "=============================================="
-echo "API 地址: https://${DOMAIN}"
-echo "健康检查: https://${DOMAIN}/health"
+echo "API 地址: ${API_URL}"
+echo "健康检查: ${API_URL}/health"
 echo "数据库: ${APP_DIR}/data/arcade.db"
 echo "服务: systemctl status arcade-api / caddy"
 echo "=============================================="

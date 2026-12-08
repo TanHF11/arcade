@@ -196,6 +196,17 @@ VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
 
 推荐用 **Ubuntu 24.04 / 2C2G 轻量应用服务器**。国内地域需要域名 ICP 备案；不想备案可选香港/新加坡地域。
 
+### 当前部署
+
+- 主机：`43.138.129.217`（Ubuntu 26.04，2C2G）
+- API：`https://43.138.129.217`
+- 健康检查：`https://43.138.129.217/health`
+- 服务：`arcade-api`（Node 24）、`caddy`（Let's Encrypt IP 证书自动续期）
+- 前端：`.github/workflows/deploy.yml` 的 `VITE_API_BASE` 已回退到该地址
+- 数据库：`/opt/arcade/data/arcade.db`
+
+> IP 证书为 Let's Encrypt `shortlived`，约 6 天有效；Caddy 会自动续期。若之后绑定域名，把 `VITE_API_BASE` 改成域名并重新部署前端即可。
+
 仓库已提供：
 
 - `apps/api/deploy/setup-lighthouse.sh`：一键安装 Node 24 / Caddy / systemd 并构建 API
@@ -207,7 +218,7 @@ VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
 先在 Lighthouse 防火墙放行 `22`、`80`、`443`，然后用 root 执行：
 
 ```bash
-# 没有域名：自动使用 <公网IP>.sslip.io + Caddy 自动 HTTPS
+# 没有域名：自动使用公网 IP + Let's Encrypt 6 天 IP 证书
 sudo bash apps/api/deploy/setup-lighthouse.sh
 
 # 已有域名（A 记录已指向服务器）
@@ -220,7 +231,10 @@ sudo bash apps/api/deploy/setup-lighthouse.sh api.example.com
 - 把仓库拉到 `/opt/arcade` 并构建 `@arcade/api`
 - 创建 `arcade` 用户、SQLite 数据目录与 `.env`（自动生成 `ADMIN_TOKEN`）
 - 启动 `arcade-api` systemd 服务与 Caddy HTTPS
-- 输出并自检 `https://<域名>/health`
+- 无域名时使用 Let's Encrypt `shortlived` IP 证书（约 6 天，Caddy 自动续期）
+- 输出并自检 `https://<域名或IP>/health`
+
+> 国内地域使用域名需要 ICP 备案；直接使用公网 IP 不需要备案，但证书只有约 6 天有效期，依赖 Caddy 自动续期（需保持 80/443 可访问）。
 
 ### 手动步骤
 
