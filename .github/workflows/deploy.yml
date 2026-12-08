@@ -35,7 +35,7 @@ jobs:
         run: npm run build:site
         env:
           SITE_BASE: /arcade/
-          VITE_API_BASE: ${{ vars.VITE_API_BASE || 'https://43.138.129.217' }}
+          VITE_API_BASE: ${{ vars.VITE_API_BASE || 'https://43.138.129.217/api' }}
 
       - name: Size budget
         run: npm run size
