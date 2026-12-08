@@ -91,6 +91,7 @@ npm run dev:api
 - `GET /shop`、`POST /shop/:itemId/buy`、`POST /profile/equip`（商店 / 外观，需登录）
 - `GET /settings/input`、`PUT /settings/input`（输入设置云同步，需登录）
 - `GET /activities`、`POST /activities/:id/claim`（活动，需登录领取）
+- `GET /friends`、`POST /friends`、`DELETE /friends/:friendId`、`GET /friends/leaderboard?gameId=&inputMode=`（好友 / 好友榜，需登录）
 - `GET/POST /admin/activities`（后台配置，需 `ADMIN_TOKEN` + `x-admin-token`）
 - `POST /runs`（`mode=daily` 时由服务端按 UTC 日期生成种子）、`POST /scores`
 - `GET /leaderboards/:gameId?mode=normal|daily&date=YYYY-MM-DD`
@@ -127,6 +128,22 @@ curl -X POST https://你的域名/admin/activities \
   -H "x-admin-token: $ADMIN_TOKEN" \
   -d '{"name":"周末活动","description":"领取 50 街机币","startsAt":0,"endsAt":4102444800000,"rewardCoins":50}'
 ```
+
+带条件的任务（进度满足后才可领取）：
+
+```bash
+# 玩 2 款不同游戏
+curl -X POST https://你的域名/admin/activities \
+  -H "content-type: application/json" -H "x-admin-token: $ADMIN_TOKEN" \
+  -d '{"name":"体验两款游戏","description":"任意两款游戏各完成一局","startsAt":0,"endsAt":4102444800000,"rewardCoins":30,"rule":{"type":"runs","count":2,"distinctGames":2}}'
+
+# 单局达到 100 分
+curl -X POST https://你的域名/admin/activities \
+  -H "content-type: application/json" -H "x-admin-token: $ADMIN_TOKEN" \
+  -d '{"name":"得分挑战","description":"任意游戏单局 100 分","startsAt":0,"endsAt":4102444800000,"rewardCoins":30,"rule":{"type":"score","minScore":100}}'
+```
+
+`rule` 省略或 `{"type":"none"}` 表示无门槛；`runs` 的 `count` 是总局数，带 `distinctGames` 时改为统计不同游戏数。
 
 ### 一键部署配置
 
