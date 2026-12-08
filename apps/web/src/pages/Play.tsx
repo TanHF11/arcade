@@ -21,11 +21,12 @@ const PhoneController = lazy(() =>
 
 export interface PlayProps {
   game: GameMeta;
-  mode: "normal" | "daily";
+  mode: "normal" | "daily" | "custom";
+  customSeed?: number;
   onBack: () => void;
 }
 
-export function Play({ game, mode, onBack }: PlayProps) {
+export function Play({ game, mode, customSeed, onBack }: PlayProps) {
   const [result, setResult] = useState<OverPayload | null>(null);
   const [rank, setRank] = useState<number | null>(null);
   const [playKey, setPlayKey] = useState(0);
@@ -70,7 +71,7 @@ export function Play({ game, mode, onBack }: PlayProps) {
         </button>
         <h1>
           {game.title}
-          {mode === "daily" ? " · 每日挑战" : ""}
+          {mode === "daily" ? " · 每日挑战" : mode === "custom" ? " · 社区种子关卡" : ""}
         </h1>
         {apiEnabled && (
           <button
@@ -98,6 +99,7 @@ export function Play({ game, mode, onBack }: PlayProps) {
         title={game.title}
         orientation={game.orientation}
         mode={mode}
+        customSeed={customSeed}
         onExit={exit}
         onOver={setResult}
         onScore={setRank}
@@ -136,7 +138,7 @@ export function Play({ game, mode, onBack }: PlayProps) {
         />
       )}
 
-      {result !== null && (
+      {result !== null && mode !== "custom" && (
         <Leaderboard
           gameId={game.slug}
           inputModes={game.inputModes}

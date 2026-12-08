@@ -5,6 +5,11 @@ import { GAMES, INPUT_MODE_LABEL } from "../games";
 import { analytics } from "../lib/analytics";
 import { useCosmetics } from "../lib/cosmetics";
 import { collectTags, filterGames } from "../lib/filterGames";
+import {
+  loadPlayedGames,
+  recommendGames,
+  recordPlayedGame,
+} from "../lib/recommendations";
 
 export interface LobbyProps {
   onOpen: (slug: string) => void;
@@ -18,6 +23,7 @@ export function Lobby({ onOpen, onPlayDaily }: LobbyProps) {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [view, setView] = useState<ViewMode>("grid");
   const cosmetics = useCosmetics();
+  const [played, setPlayed] = useState<string[]>(loadPlayedGames);
 
   useEffect(() => {
     analytics.track("library_view");
@@ -29,8 +35,15 @@ export function Lobby({ onOpen, onPlayDaily }: LobbyProps) {
     [query, activeTag],
   );
 
+  const recommended = useMemo(
+    () => recommendGames(GAMES, played, 3),
+    [played],
+  );
+
   const open = (slug: string): void => {
     analytics.track("game_click", { gameId: slug });
+    recordPlayedGame(slug);
+    setPlayed(loadPlayedGames());
     onOpen(slug);
   };
 
@@ -50,6 +63,29 @@ export function Lobby({ onOpen, onPlayDaily }: LobbyProps) {
       </header>
 
       <DailyCalendar onPlayDaily={onPlayDaily} />
+
+      {recommended.length > 0 && (
+        <section className="recommendations">
+          <div className="recommendations__head">
+            <p className="kicker">For You</p>
+            <h2>猜你喜欢</h2>
+          </div>
+          <div className="recommendations__list">
+            {recommended.map((game) => (
+              <button
+                type="button"
+                className="recommendation"
+                key={game.slug}
+                onClick={() => open(game.slug)}
+                style={{ borderColor: `${game.accent}55` }}
+              >
+                <span>{game.title}</span>
+                <small>{game.tags.join(" · ")}</small>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="library-toolbar">
         <input

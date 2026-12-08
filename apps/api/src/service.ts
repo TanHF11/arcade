@@ -18,7 +18,9 @@ export interface RunTicket {
 
 export interface CreateRunInput {
   gameId: string;
-  mode?: "normal" | "daily";
+  mode?: "normal" | "daily" | "custom";
+  /** custom 模式下由客户端/创作者指定。 */
+  seed?: number;
   userId?: string | null;
   now?: number;
 }
@@ -55,8 +57,10 @@ export interface LeaderboardEntry {
 export interface LeaderboardQuery {
   gameId: string;
   inputMode?: InputMode;
-  /** 普通榜或每日挑战榜。 */
-  mode?: "normal" | "daily";
+  /** 普通榜、每日挑战榜或创作者种子榜。 */
+  mode?: "normal" | "daily" | "custom";
+  /** custom 模式的种子。 */
+  seed?: number;
   /** 每日挑战的 UTC 日期（YYYY-MM-DD），默认今天。 */
   date?: string;
   limit?: number;
@@ -134,7 +138,9 @@ export class LeaderboardService {
     const seed =
       input.mode === "daily"
         ? dailySeed(input.gameId, utcDateString(now))
-        : randomInt(0, 0x1_0000_0000);
+        : input.mode === "custom"
+          ? (input.seed ?? randomInt(0, 0x1_0000_0000))
+          : randomInt(0, 0x1_0000_0000);
 
     this.db
       .prepare(
@@ -252,6 +258,20 @@ export class LeaderboardService {
           : this.db
               .prepare(
                 "SELECT score, input_mode, created_at FROM scores WHERE game_id = ? AND mode = 'daily' AND seed = ? AND input_mode = ? ORDER BY score DESC, created_at ASC LIMIT ?",
+              )
+              .all(query.gameId, seed, query.inputMode, limit);
+    } else if (mode === "custom") {
+      const seed = query.seed ?? 0;
+      rows =
+        query.inputMode === undefined
+          ? this.db
+              .prepare(
+                "SELECT score, input_mode, created_at FROM scores WHERE game_id = ? AND mode = 'custom' AND seed = ? ORDER BY score DESC, created_at ASC LIMIT ?",
+              )
+              .all(query.gameId, seed, limit)
+          : this.db
+              .prepare(
+                "SELECT score, input_mode, created_at FROM scores WHERE game_id = ? AND mode = 'custom' AND seed = ? AND input_mode = ? ORDER BY score DESC, created_at ASC LIMIT ?",
               )
               .all(query.gameId, seed, query.inputMode, limit);
     } else {

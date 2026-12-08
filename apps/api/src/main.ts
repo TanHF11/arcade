@@ -6,6 +6,7 @@ import { openDatabase } from "./db.js";
 import { ActivitiesService } from "./activities.js";
 import { AuthService } from "./auth.js";
 import { CloudSaveService } from "./cloudSave.js";
+import { ChallengeService } from "./challenges.js";
 import { ControllerService } from "./controller.js";
 import { DanmakuService } from "./danmaku.js";
 import { FriendsService } from "./friends.js";
@@ -51,6 +52,7 @@ const guilds = new GuildService(db);
 const danmaku = new DanmakuService(db);
 const relayChallenges = new RelayService(db);
 const controllers = new ControllerService();
+const challenges = new ChallengeService(db);
 const server = createApiServer({
   service,
   auth,
@@ -66,6 +68,7 @@ const server = createApiServer({
   danmaku,
   relayChallenges,
   controllers,
+  challenges,
   adminToken: process.env.ADMIN_TOKEN,
   allowedOrigins,
   rateLimiter: new RateLimiter(120, 60_000),

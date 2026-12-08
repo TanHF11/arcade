@@ -39,8 +39,10 @@ export interface GameFrameProps {
   title: string;
   /** 游戏画面方向，全屏时尝试锁定。 */
   orientation?: GameOrientation;
-  /** 普通局或每日挑战。 */
-  mode?: "normal" | "daily";
+  /** 普通局、每日挑战或创作者种子关卡。 */
+  mode?: "normal" | "daily" | "custom";
+  /** custom 模式下的固定种子。 */
+  customSeed?: number;
   loadTimeoutMs?: number;
   heartbeatTimeoutMs?: number;
   onReady?: (capabilities: Capabilities) => void;
@@ -70,6 +72,7 @@ export function GameFrame({
   title,
   orientation = "landscape",
   mode = "normal",
+  customSeed,
   loadTimeoutMs = 10_000,
   heartbeatTimeoutMs = 10_000,
   onReady,
@@ -178,7 +181,7 @@ export function GameFrame({
         const fallbackSeed = Math.floor(Math.random() * 0xffffffff);
         let ticket: RunTicket | null = null;
         try {
-          ticket = await createRun(gameId, mode);
+          ticket = await createRun(gameId, mode, customSeed);
         } catch {
           ticket = null;
         }
@@ -204,7 +207,7 @@ export function GameFrame({
         const payload: InitPayload = {
           runId: ticket?.runId ?? crypto.randomUUID(),
           runToken: ticket?.runToken ?? "dev-token",
-          mode,
+          mode: mode === "daily" ? "daily" : "normal",
           seed: ticket?.seed ?? fallbackSeed,
           player: { id: "guest", nickname: "游客", isGuest: true },
           inputMap: buildInputMap(inputSettings),

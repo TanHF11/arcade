@@ -78,6 +78,23 @@ describe("parseRoute", () => {
     });
   });
 
+  it("parses a custom seed play route", () => {
+    expect(parseRoute("#/play/snake/seed/12345")).toEqual({
+      name: "play",
+      slug: "snake",
+      daily: false,
+      customSeed: 12345,
+    });
+  });
+
+  it("parses the challenges route", () => {
+    expect(parseRoute("#/challenges")).toEqual({ name: "challenges" });
+  });
+
+  it("parses the developers route", () => {
+    expect(parseRoute("#/developers")).toEqual({ name: "developers" });
+  });
+
   it("round-trips through routeToHash", () => {
     const detail = { name: "detail" as const, slug: "neon-dodge" };
     const play = { name: "play" as const, slug: "neon-dodge", daily: false };

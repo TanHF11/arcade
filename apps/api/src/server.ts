@@ -9,6 +9,7 @@ import {
 
 import type { AuthReason, AuthService } from "./auth.js";
 import type { ActivitiesService, ActivityRule } from "./activities.js";
+import type { ChallengeService } from "./challenges.js";
 import type { CloudSaveService } from "./cloudSave.js";
 import type { ControllerService } from "./controller.js";
 import type { DanmakuService } from "./danmaku.js";
@@ -38,6 +39,7 @@ export interface ApiServerOptions {
   danmaku: DanmakuService;
   relayChallenges: RelayService;
   controllers: ControllerService;
+  challenges: ChallengeService;
   adminToken?: string;
   allowedOrigins: readonly string[];
   rateLimiter?: RateLimiter;
@@ -700,6 +702,102 @@ async function handle(
       return;
     }
 
+    if (request.method === "GET" && url.pathname === "/challenges") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      sendJson(response, 200, {
+        ok: true,
+        challenges: options.challenges.list(user?.id ?? null),
+      });
+      return;
+    }
+
+    if (request.method === "POST" && url.pathname === "/challenges") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const body = await readJson(request);
+      if (
+        !isRecord(body) ||
+        typeof body.gameId !== "string" ||
+        !GAME_ID_PATTERN.test(body.gameId) ||
+        typeof body.title !== "string" ||
+        typeof body.description !== "string" ||
+        (body.seed !== undefined && typeof body.seed !== "number") ||
+        (body.targetScore !== undefined && typeof body.targetScore !== "number")
+      ) {
+        sendJson(response, 400, { ok: false, reason: "INVALID_DATA" });
+        return;
+      }
+      const result = options.challenges.create(user.id, {
+        gameId: body.gameId,
+        title: body.title,
+        description: body.description,
+        seed: body.seed as number | undefined,
+        targetScore: body.targetScore as number | undefined,
+      });
+      sendJson(response, result.ok ? 201 : 400, result);
+      return;
+    }
+
+    const challengeMatch = /^\/challenges\/([^/]+)$/.exec(url.pathname);
+    if (request.method === "GET" && challengeMatch !== null) {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      const challenge = options.challenges.get(
+        decodeURIComponent(challengeMatch[1] ?? ""),
+        user?.id ?? null,
+      );
+      sendJson(
+        response,
+        challenge === null ? 404 : 200,
+        challenge === null
+          ? { ok: false, reason: "NOT_FOUND" }
+          : { ok: true, challenge },
+      );
+      return;
+    }
+
+    const challengePlay = /^\/challenges\/([^/]+)\/play$/.exec(url.pathname);
+    if (request.method === "POST" && challengePlay !== null) {
+      const challenge = options.challenges.play(
+        decodeURIComponent(challengePlay[1] ?? ""),
+      );
+      sendJson(
+        response,
+        challenge === null ? 404 : 200,
+        challenge === null
+          ? { ok: false, reason: "NOT_FOUND" }
+          : { ok: true, challenge },
+      );
+      return;
+    }
+
+    const challengeLike = /^\/challenges\/([^/]+)\/like$/.exec(url.pathname);
+    if (request.method === "POST" && challengeLike !== null) {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+      const result = options.challenges.like(
+        user.id,
+        decodeURIComponent(challengeLike[1] ?? ""),
+      );
+      sendJson(response, result.ok ? 200 : 404, result);
+      return;
+    }
+
     if (request.method === "GET" && url.pathname === "/friends") {
       const token = getBearer(request);
       const user = token === null ? null : options.auth.getUserByToken(token);
@@ -1035,12 +1133,30 @@ async function handle(
         return;
       }
 
-      const mode = body.mode === "daily" ? "daily" : "normal";
+      const requestedMode = body.mode;
+      const mode =
+        requestedMode === "daily"
+          ? "daily"
+          : requestedMode === "custom"
+            ? "custom"
+            : "normal";
+      const customSeed = body.seed;
+      if (
+        mode === "custom" &&
+        (typeof customSeed !== "number" ||
+          !Number.isInteger(customSeed) ||
+          customSeed < 0 ||
+          customSeed > 0xffff_ffff)
+      ) {
+        sendJson(response, 400, { ok: false, error: "invalid seed" });
+        return;
+      }
       const token = getBearer(request);
       const user = token === null ? null : options.auth.getUserByToken(token);
       const ticket = options.service.createRun({
         gameId: body.gameId,
         mode,
+        seed: mode === "custom" ? (customSeed as number) : undefined,
         userId: user?.id ?? null,
       });
       sendJson(response, 201, { ok: true, ...ticket });
@@ -1098,13 +1214,28 @@ async function handle(
         return;
       }
 
-      const modeParam = url.searchParams.get("inputMode");
-      if (modeParam !== null && !isInputMode(modeParam)) {
+      const inputModeParam = url.searchParams.get("inputMode");
+      if (inputModeParam !== null && !isInputMode(inputModeParam)) {
         sendJson(response, 400, { ok: false, error: "invalid inputMode" });
         return;
       }
 
-      const boardMode = url.searchParams.get("mode") === "daily" ? "daily" : "normal";
+      const modeParam = url.searchParams.get("mode");
+      const boardMode =
+        modeParam === "daily"
+          ? "daily"
+          : modeParam === "custom"
+            ? "custom"
+            : "normal";
+      const seedParam = url.searchParams.get("seed");
+      let seed: number | undefined;
+      if (boardMode === "custom") {
+        seed = seedParam === null ? Number.NaN : Number(seedParam);
+        if (!Number.isInteger(seed) || seed < 0 || seed > 0xffff_ffff) {
+          sendJson(response, 400, { ok: false, error: "invalid seed" });
+          return;
+        }
+      }
       const dateParam = url.searchParams.get("date");
       if (dateParam !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
         sendJson(response, 400, { ok: false, error: "invalid date" });
@@ -1120,15 +1251,16 @@ async function handle(
 
       const entries = options.service.leaderboard({
         gameId,
-        inputMode: modeParam ?? undefined,
+        inputMode: inputModeParam ?? undefined,
         mode: boardMode,
+        seed,
         date: dateParam ?? undefined,
         limit,
       });
       sendJson(response, 200, {
         ok: true,
         gameId,
-        inputMode: modeParam,
+        inputMode: inputModeParam,
         mode: boardMode,
         date: dateParam,
         entries,

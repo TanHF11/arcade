@@ -15,6 +15,8 @@ import { FriendsPage } from "./pages/FriendsPage";
 import { GuildPage } from "./pages/GuildPage";
 import { PartyPage } from "./pages/PartyPage";
 import { ControllerPage } from "./pages/ControllerPage";
+import { ChallengesPage } from "./pages/ChallengesPage";
+import { DeveloperPage } from "./pages/DeveloperPage";
 import { Lobby } from "./pages/Lobby";
 import { PassportPage } from "./pages/PassportPage";
 import { Play } from "./pages/Play";
@@ -31,7 +33,8 @@ function Footer() {
   return (
     <footer className="footer">
       <code>npm run dev:game</code> / <code>npm run dev:paddle</code> 启动游戏 ·{" "}
-      <code>npm run check</code> 验证全链路
+      <code>npm run check</code> 验证全链路 ·{" "}
+      <a href="#/developers">开发者接入</a>
     </footer>
   );
 }
@@ -100,6 +103,21 @@ function RoutedContent() {
     );
   }
 
+  if (route.name === "challenges") {
+    return (
+      <ChallengesPage
+        onBack={() => navigate({ name: "lobby" })}
+        onPlay={(gameId, seed) =>
+          navigate({ name: "play", slug: gameId, daily: false, customSeed: seed })
+        }
+      />
+    );
+  }
+
+  if (route.name === "developers") {
+    return <DeveloperPage onBack={() => navigate({ name: "lobby" })} />;
+  }
+
   const game = findGame(route.slug);
 
   if (game === undefined) {
@@ -142,7 +160,10 @@ function RoutedContent() {
   return (
     <Play
       game={game}
-      mode={route.daily ? "daily" : "normal"}
+      mode={
+        route.daily ? "daily" : route.customSeed !== undefined ? "custom" : "normal"
+      }
+      customSeed={route.customSeed}
       onBack={() => navigate({ name: "detail", slug: game.slug })}
     />
   );
@@ -197,6 +218,7 @@ export function App() {
           onFriends={() => navigate({ name: "friends" })}
           onGuild={() => navigate({ name: "guild" })}
           onParty={() => navigate({ name: "party" })}
+          onChallenges={() => navigate({ name: "challenges" })}
         />
       </div>
       <Suspense fallback={<p className="loading">加载中…</p>}>

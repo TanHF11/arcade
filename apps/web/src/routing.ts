@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 export type Route =
   | { name: "lobby" }
   | { name: "detail"; slug: string }
-  | { name: "play"; slug: string; daily: boolean }
+  | { name: "play"; slug: string; daily: boolean; customSeed?: number }
   | { name: "replay"; slug: string }
   | { name: "auth"; mode: "login" | "register" }
   | { name: "passport" }
@@ -12,7 +12,9 @@ export type Route =
   | { name: "friends" }
   | { name: "guild" }
   | { name: "party" }
-  | { name: "controller"; code: string };
+  | { name: "controller"; code: string }
+  | { name: "challenges" }
+  | { name: "developers" };
 
 /** 解析 `#/games/:slug`、`#/play/:slug[/daily]`、`#/auth[/register]`、`#/passport`、`#/shop`、`#/settings`、`#/friends`。 */
 export function parseRoute(hash: string): Route {
@@ -23,7 +25,17 @@ export function parseRoute(hash: string): Route {
     return { name: "detail", slug: parts[1] };
   }
   if (parts[0] === "play" && parts[1] !== undefined) {
-    return { name: "play", slug: parts[1], daily: parts[2] === "daily" };
+    const customSeed =
+      parts[2] === "seed" && parts[3] !== undefined ? Number(parts[3]) : undefined;
+    return {
+      name: "play",
+      slug: parts[1],
+      daily: parts[2] === "daily",
+      customSeed:
+        customSeed !== undefined && Number.isInteger(customSeed) && customSeed >= 0
+          ? customSeed
+          : undefined,
+    };
   }
   if (parts[0] === "replay" && parts[1] !== undefined) {
     return { name: "replay", slug: parts[1] };
@@ -52,6 +64,12 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === "controller" && parts[1] !== undefined) {
     return { name: "controller", code: parts[1].toUpperCase() };
   }
+  if (parts[0] === "challenges") {
+    return { name: "challenges" };
+  }
+  if (parts[0] === "developers") {
+    return { name: "developers" };
+  }
   return { name: "lobby" };
 }
 
@@ -60,7 +78,13 @@ export function routeToHash(route: Route): string {
     case "detail":
       return `#/games/${route.slug}`;
     case "play":
-      return `#/play/${route.slug}${route.daily ? "/daily" : ""}`;
+      return `#/play/${route.slug}${
+        route.customSeed !== undefined
+          ? `/seed/${route.customSeed}`
+          : route.daily
+            ? "/daily"
+            : ""
+      }`;
     case "replay":
       return `#/replay/${route.slug}`;
     case "auth":
@@ -79,6 +103,10 @@ export function routeToHash(route: Route): string {
       return "#/party";
     case "controller":
       return `#/controller/${route.code}`;
+    case "challenges":
+      return "#/challenges";
+    case "developers":
+      return "#/developers";
     case "lobby":
       return "#/";
   }

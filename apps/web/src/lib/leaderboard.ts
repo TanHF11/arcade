@@ -52,9 +52,12 @@ async function withTimeout<T>(
   }
 }
 
+export type RunMode = "normal" | "daily" | "custom";
+
 export async function createRun(
   gameId: string,
-  mode: "normal" | "daily" = "normal",
+  mode: RunMode = "normal",
+  customSeed?: number,
 ): Promise<RunTicket | null> {
   return withTimeout(async (signal) => {
     const token = getToken();
@@ -64,7 +67,13 @@ export async function createRun(
         "content-type": "application/json",
         ...(token === null ? {} : { authorization: `Bearer ${token}` }),
       },
-      body: JSON.stringify({ gameId, mode }),
+      body: JSON.stringify({
+        gameId,
+        mode,
+        ...(mode === "custom" && customSeed !== undefined
+          ? { seed: customSeed }
+          : {}),
+      }),
       signal,
     });
 
@@ -118,7 +127,7 @@ export async function fetchLeaderboard(
   gameId: string,
   inputMode: InputMode,
   limit = 10,
-  options: { mode?: "normal" | "daily"; date?: string } = {},
+  options: { mode?: RunMode; date?: string; seed?: number } = {},
 ): Promise<LeaderboardEntry[] | null> {
   return withTimeout(async (signal) => {
     const params = new URLSearchParams({ inputMode, limit: String(limit) });
@@ -127,6 +136,9 @@ export async function fetchLeaderboard(
     }
     if (options.date !== undefined) {
       params.set("date", options.date);
+    }
+    if (options.seed !== undefined) {
+      params.set("seed", String(options.seed));
     }
     const response = await fetch(
       `${base}/leaderboards/${encodeURIComponent(gameId)}?${params.toString()}`,

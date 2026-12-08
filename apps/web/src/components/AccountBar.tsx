@@ -9,6 +9,7 @@ export interface AccountBarProps {
   onFriends: () => void;
   onGuild: () => void;
   onParty: () => void;
+  onChallenges: () => void;
 }
 
 export function AccountBar({
@@ -19,6 +20,7 @@ export function AccountBar({
   onFriends,
   onGuild,
   onParty,
+  onChallenges,
 }: AccountBarProps) {
   const { user, loading, enabled, logout } = useAuth();
   const cosmetics = useCosmetics();
@@ -64,6 +66,9 @@ export function AccountBar({
         <button type="button" onClick={onParty}>
           派对
         </button>
+        <button type="button" onClick={onChallenges}>
+          关卡
+        </button>
         <button type="button" onClick={onSettings}>
           设置
         </button>
@@ -91,6 +96,9 @@ export function AccountBar({
       </button>
       <button type="button" onClick={onParty}>
         派对
+      </button>
+      <button type="button" onClick={onChallenges}>
+        关卡
       </button>
       <button type="button" onClick={onSettings}>
         设置

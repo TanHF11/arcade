@@ -52,7 +52,7 @@ https://${HOST} {
       uri strip_prefix /api
       reverse_proxy 127.0.0.1:8787
     }
-    @legacyApi path /auth/* /profile /profile/* /saves/* /runs /scores /leaderboards/* /shop /shop/* /settings/* /activities /activities/* /friends /friends/* /wallet/* /calendar /season /season/* /replays /replays/* /guild /guild/* /guilds/* /danmaku /danmaku/* /relays /relays/* /controller/* /health /admin/*
+    @legacyApi path /auth/* /profile /profile/* /saves/* /runs /scores /leaderboards/* /shop /shop/* /settings/* /activities /activities/* /friends /friends/* /wallet/* /calendar /season /season/* /replays /replays/* /guild /guild/* /guilds/* /danmaku /danmaku/* /relays /relays/* /controller/* /challenges /challenges/* /health /admin/*
     handle @legacyApi {
       reverse_proxy 127.0.0.1:8787
     }

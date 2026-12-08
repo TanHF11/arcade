@@ -97,6 +97,7 @@ npm run dev:api
 - `GET /relays`、`POST /relays`（异步接力，需登录）
 - `GET /danmaku/:gameId`、`POST /danmaku`（弹幕）
 - `POST /controller/sessions`、`POST /controller/sessions/:code/join`、`POST /controller/sessions/:code/actions`、`GET /controller/sessions/:code/actions`、`POST /controller/sessions/:code/close`（手机手柄）
+- `GET /challenges`、`POST /challenges`、`GET /challenges/:id`、`POST /challenges/:id/play`、`POST /challenges/:id/like`（社区种子关卡）
 - `GET /calendar?date=YYYY-MM-DD`（UTC 街机日历：双倍币日 / 每日奖励）
 - `GET /friends`、`POST /friends`、`DELETE /friends/:friendId`、`GET /friends/leaderboard?gameId=&inputMode=`（好友 / 好友榜，需登录）
 - `GET/POST /admin/activities`（后台配置，需 `ADMIN_TOKEN` + `x-admin-token`）

@@ -217,6 +217,25 @@ export function openDatabase(path: string): DatabaseSyncType {
       created_at INTEGER NOT NULL,
       completed_at INTEGER
     );
+
+    CREATE TABLE IF NOT EXISTS challenges (
+      id TEXT PRIMARY KEY,
+      game_id TEXT NOT NULL,
+      creator_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      seed INTEGER NOT NULL,
+      target_score INTEGER NOT NULL,
+      plays INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS challenge_likes (
+      challenge_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (challenge_id, user_id)
+    );
   `);
 
   ensureColumn(db, "activities", "rule", "rule TEXT");
