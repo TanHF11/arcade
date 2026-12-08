@@ -21,6 +21,16 @@ export function PhoneController({ onAction, onClose }: PhoneControllerProps) {
   const [copied, setCopied] = useState(false);
   const actionRef = useRef(onAction);
   actionRef.current = onAction;
+  const held = useRef(new Set<ActionName>());
+
+  const releaseAll = (): void => {
+    for (const action of held.current) {
+      actionRef.current(action, "up");
+    }
+    held.current.clear();
+  };
+
+  useEffect(() => releaseAll, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -83,12 +93,18 @@ export function PhoneController({ onAction, onClose }: PhoneControllerProps) {
         return;
       }
       if (result === null) {
+        releaseAll();
         setStatus("会话已失效，请重新打开手机手柄");
         return;
       }
       if (result.actions.length > 0) {
         setStatus("手机已连接 · 操作中");
         for (const action of result.actions) {
+          if (action.p === "down") {
+            held.current.add(action.a);
+          } else {
+            held.current.delete(action.a);
+          }
           actionRef.current(action.a, action.p);
           after = Math.max(after, action.id);
         }
@@ -103,6 +119,7 @@ export function PhoneController({ onAction, onClose }: PhoneControllerProps) {
   }, [session]);
 
   const close = (): void => {
+    releaseAll();
     if (session !== null) {
       void closeControllerSession(session.code, session.hostToken);
     }

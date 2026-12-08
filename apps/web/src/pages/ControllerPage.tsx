@@ -40,6 +40,19 @@ export function ControllerPage({ code, onExit }: ControllerPageProps) {
     };
   }, [code]);
 
+  useEffect(() => {
+    return () => {
+      if (token !== null && pressed.current.size > 0) {
+        void sendControllerActions(
+          code,
+          token,
+          Array.from(pressed.current, (a) => ({ a, p: "up" as const })),
+        );
+        pressed.current.clear();
+      }
+    };
+  }, [code, token]);
+
   const send = (action: ActionName, phase: "down" | "up"): void => {
     if (token === null) {
       return;
@@ -61,7 +74,11 @@ export function ControllerPage({ code, onExit }: ControllerPageProps) {
   const buttonProps = (action: ActionName) => ({
     onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
       event.preventDefault();
-      event.currentTarget.setPointerCapture(event.pointerId);
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // synthetic pointer or unsupported capture
+      }
       press(action)();
     },
     onPointerUp: (event: PointerEvent<HTMLButtonElement>) => {
