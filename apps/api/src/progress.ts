@@ -1,5 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
+import { dailyCoinsForDate, isDoubleCoinDay } from "@arcade/shared";
+
 import { utcDateString } from "./service.js";
 
 export interface AchievementDefinition {
@@ -48,8 +50,6 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
   },
 ];
 
-const DAILY_COINS = 10;
-
 export interface AchievementView extends AchievementDefinition {
   unlockedAt: number | null;
 }
@@ -60,6 +60,8 @@ export interface ProfileView {
   unlockedCount: number;
   achievements: AchievementView[];
   dailyClaimed: boolean;
+  dailyCoins: number;
+  doubleCoins: boolean;
   gamepadRuns: number;
 }
 
@@ -184,13 +186,15 @@ export class ProgressService {
   }
 
   claimDaily(userId: string, now = Date.now()): DailyClaimResult {
-    const ref = `daily:${utcDateString(now)}`;
+    const date = utcDateString(now);
+    const ref = `daily:${date}`;
     if (this.hasTransaction(userId, "daily", ref)) {
       return { ok: false, reason: "ALREADY_CLAIMED" };
     }
 
-    const balance = this.grant(userId, DAILY_COINS, "daily", ref, now);
-    return { ok: true, amount: DAILY_COINS, balance };
+    const amount = dailyCoinsForDate(date);
+    const balance = this.grant(userId, amount, "daily", ref, now);
+    return { ok: true, amount, balance };
   }
 
   recordResult(input: {
@@ -269,6 +273,8 @@ export class ProgressService {
         "daily",
         `daily:${utcDateString(now)}`,
       ),
+      dailyCoins: dailyCoinsForDate(utcDateString(now)),
+      doubleCoins: isDoubleCoinDay(utcDateString(now)),
       gamepadRuns: this.stats(userId).gamepad_runs,
     };
   }

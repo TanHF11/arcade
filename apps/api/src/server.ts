@@ -1,13 +1,19 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { Server } from "node:http";
 
+import {
+  arcadeCalendarDay,
+  dailyCoinsForDate,
+  nextDoubleCoinDay,
+} from "@arcade/shared";
+
 import type { AuthReason, AuthService } from "./auth.js";
 import type { ActivitiesService, ActivityRule } from "./activities.js";
 import type { CloudSaveService } from "./cloudSave.js";
 import type { FriendsService } from "./friends.js";
 import type { ProgressService } from "./progress.js";
 import type { RateLimiter } from "./rateLimit.js";
-import { isInputMode, type LeaderboardService } from "./service.js";
+import { isInputMode, type LeaderboardService, utcDateString } from "./service.js";
 import type { SettingsService } from "./settings.js";
 import type { ShopService } from "./shop.js";
 
@@ -126,6 +132,25 @@ async function handle(
   try {
     if (request.method === "GET" && url.pathname === "/health") {
       sendJson(response, 200, { ok: true });
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/calendar") {
+      const dateParam = url.searchParams.get("date");
+      if (dateParam !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+        sendJson(response, 400, { ok: false, error: "invalid date" });
+        return;
+      }
+
+      const date = dateParam ?? utcDateString(Date.now());
+      const day = arcadeCalendarDay(date);
+      const nextDoubleDate = nextDoubleCoinDay(date);
+      sendJson(response, 200, {
+        ok: true,
+        ...day,
+        nextDoubleDate,
+        nextDoubleCoins: dailyCoinsForDate(nextDoubleDate),
+      });
       return;
     }
 

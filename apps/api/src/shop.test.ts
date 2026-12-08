@@ -87,6 +87,22 @@ describe("ShopService", () => {
     });
   });
 
+  it("supports cabinet skins as a separate slot", () => {
+    const { progress, shop } = setup();
+    progress.grant("u1", 500, "test", null, 1000);
+    shop.buy("u1", "cabinet-wood", 2000);
+
+    expect(shop.list("u1").some((item) => item.type === "cabinet")).toBe(true);
+    expect(shop.equip("u1", "cabinet", "cabinet-wood", 3000)).toEqual({
+      ok: true,
+      equipped: { cabinet: "cabinet-wood" },
+    });
+    expect(shop.equip("u1", "cabinet", "frame-neon", 3100)).toEqual({
+      ok: false,
+      reason: "SLOT_MISMATCH",
+    });
+  });
+
   it("supports unequipping", () => {
     const { progress, shop } = setup();
     progress.grant("u1", 500, "test", null, 1000);

@@ -35,6 +35,8 @@ export interface ProfileData {
   unlockedCount: number;
   achievements: AchievementView[];
   dailyClaimed: boolean;
+  dailyCoins: number;
+  doubleCoins: boolean;
   ownedItems: string[];
   equipped: Record<string, string>;
   activities: ActivityView[];
@@ -90,6 +92,8 @@ export async function fetchProfile(): Promise<ProfileData | null> {
     unlockedCount: result.body.unlockedCount ?? 0,
     achievements: result.body.achievements,
     dailyClaimed: result.body.dailyClaimed ?? false,
+    dailyCoins: result.body.dailyCoins ?? 10,
+    doubleCoins: result.body.doubleCoins ?? false,
     ownedItems: Array.isArray(result.body.ownedItems)
       ? result.body.ownedItems
       : [],

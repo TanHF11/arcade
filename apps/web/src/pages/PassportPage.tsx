@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { claimActivity } from "../lib/activities";
 import { useAuth } from "../lib/authContext";
+import { useCosmetics } from "../lib/cosmetics";
 import {
   REASON_LABEL,
   claimDaily,
@@ -18,8 +19,15 @@ export interface PassportPageProps {
 
 type LoadState = "loading" | "ready" | "error";
 
+const CABINET_LABEL: Record<string, string> = {
+  "cabinet-neon": "霓虹机台",
+  "cabinet-wood": "木质机台",
+  "cabinet-void": "深空机台",
+};
+
 export function PassportPage({ onBack, onShop }: PassportPageProps) {
   const { user, loading, enabled } = useAuth();
+  const cosmetics = useCosmetics();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [state, setState] = useState<LoadState>("loading");
@@ -139,11 +147,48 @@ export function PassportPage({ onBack, onShop }: PassportPageProps) {
               onClick={() => void claim()}
               disabled={profile.dailyClaimed || claiming}
             >
-              {profile.dailyClaimed ? "今日已领取" : claiming ? "领取中…" : "领取每日 +10"}
+              {profile.dailyClaimed
+                ? "今日已领取"
+                : claiming
+                  ? "领取中…"
+                  : `领取每日 +${profile.dailyCoins}`}
             </button>
           </div>
 
           {message !== null && <p className="passport__message">{message}</p>}
+
+          <section
+            className="arcade-corner"
+            data-cabinet={cosmetics.cabinet ?? "cabinet-neon"}
+          >
+            <div className="arcade-corner__info">
+              <p className="kicker">My Arcade Corner</p>
+              <h2>我的街机角</h2>
+              <p>
+                当前机台：
+                {CABINET_LABEL[cosmetics.cabinet ?? ""] ?? "默认机台"}
+              </p>
+              <button type="button" onClick={onShop}>
+                更换机台皮肤
+              </button>
+            </div>
+            <div className="arcade-corner__cabinet">
+              <div className="arcade-corner__marquee">PLAYER 1</div>
+              <div className="arcade-corner__screen">
+                <span
+                  className={`account__name ${
+                    cosmetics.frame === null
+                      ? ""
+                      : `account__name--${cosmetics.frame}`
+                  }`}
+                >
+                  {user?.type === "registered" ? user.username : "游客"}
+                </span>
+                <small>READY</small>
+              </div>
+              <div className="arcade-corner__panel" />
+            </div>
+          </section>
 
           {profile.activities.length > 0 && (
             <>

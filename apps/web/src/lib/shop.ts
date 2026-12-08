@@ -1,7 +1,7 @@
 import { apiEnabled, apiRequest } from "./api";
 import { getToken } from "./auth";
 
-export type ItemType = "frame" | "theme";
+export type ItemType = "frame" | "theme" | "cabinet";
 
 export interface ShopItem {
   id: string;

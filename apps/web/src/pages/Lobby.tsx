@@ -1,19 +1,23 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 
+import { DailyCalendar } from "../components/DailyCalendar";
 import { GAMES, INPUT_MODE_LABEL } from "../games";
 import { analytics } from "../lib/analytics";
+import { useCosmetics } from "../lib/cosmetics";
 import { collectTags, filterGames } from "../lib/filterGames";
 
 export interface LobbyProps {
   onOpen: (slug: string) => void;
+  onPlayDaily: (slug: string) => void;
 }
 
-type ViewMode = "grid" | "list";
+type ViewMode = "grid" | "list" | "arcade";
 
-export function Lobby({ onOpen }: LobbyProps) {
+export function Lobby({ onOpen, onPlayDaily }: LobbyProps) {
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [view, setView] = useState<ViewMode>("grid");
+  const cosmetics = useCosmetics();
 
   useEffect(() => {
     analytics.track("library_view");
@@ -36,7 +40,7 @@ export function Lobby({ onOpen }: LobbyProps) {
   };
 
   return (
-    <section className="lobby">
+    <section className="lobby" data-cabinet={cosmetics.cabinet ?? ""}>
       <header className="hero">
         <p className="kicker">Web Arcade · M1</p>
         <h1>挑一台机台，马上开玩</h1>
@@ -44,6 +48,8 @@ export function Lobby({ onOpen }: LobbyProps) {
           无需下载，点开即玩。按名称、标签筛选，找到你今天想玩的那一台。
         </p>
       </header>
+
+      <DailyCalendar onPlayDaily={onPlayDaily} />
 
       <div className="library-toolbar">
         <input
@@ -87,6 +93,13 @@ export function Lobby({ onOpen }: LobbyProps) {
           </button>
           <button
             type="button"
+            aria-pressed={view === "arcade"}
+            onClick={() => setView("arcade")}
+          >
+            街机厅
+          </button>
+          <button
+            type="button"
             aria-pressed={view === "list"}
             onClick={() => setView("list")}
           >
@@ -99,6 +112,42 @@ export function Lobby({ onOpen }: LobbyProps) {
 
       {visible.length === 0 ? (
         <p className="empty">没有匹配的游戏，换个关键词或标签试试。</p>
+      ) : view === "arcade" ? (
+        <div className="arcade-hall">
+          {visible.map((game) => (
+            <button
+              type="button"
+              className="arcade-cabinet"
+              key={game.slug}
+              onClick={() => open(game.slug)}
+              style={{ "--cabinet-accent": game.accent } as CSSProperties}
+            >
+              <span className="arcade-cabinet__marquee">{game.title}</span>
+              <span
+                className="arcade-cabinet__screen"
+                style={{
+                  background: `radial-gradient(circle at 40% 20%, ${game.accent}44, #05070b 72%)`,
+                }}
+              >
+                <span className="arcade-cabinet__screen-title">
+                  {game.title}
+                </span>
+                <span className="arcade-cabinet__screen-meta">
+                  {game.tags.join(" · ")}
+                </span>
+              </span>
+              <span className="arcade-cabinet__panel">
+                <span className="arcade-cabinet__stick" />
+                <span className="arcade-cabinet__buttons">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </span>
+              <span className="arcade-cabinet__cta">投币开始 →</span>
+            </button>
+          ))}
+        </div>
       ) : (
         <div className={`game-grid ${view === "list" ? "game-grid--list" : ""}`}>
           {visible.map((game) => (

@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 
 import type { ProgressService } from "./progress.js";
 
-export type ItemType = "frame" | "theme";
+export type ItemType = "frame" | "theme" | "cabinet";
 export type EquipSlot = ItemType;
 
 export interface ShopItem {
@@ -59,6 +59,27 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
     description: "深蓝紫渐变页面主题",
     type: "theme",
     price: 120,
+  },
+  {
+    id: "cabinet-neon",
+    name: "霓虹机台",
+    description: "青色霓虹灯带，街机厅最亮的一台",
+    type: "cabinet",
+    price: 160,
+  },
+  {
+    id: "cabinet-wood",
+    name: "木质机台",
+    description: "复古木质边框与暖色灯牌",
+    type: "cabinet",
+    price: 120,
+  },
+  {
+    id: "cabinet-void",
+    name: "深空机台",
+    description: "暗紫玻璃与星尘面板",
+    type: "cabinet",
+    price: 200,
   },
 ];
 
@@ -132,7 +153,7 @@ export class ShopService {
   }
 
   equip(userId: string, slot: string, itemId: string | null, now = Date.now()): EquipResult {
-    if (slot !== "frame" && slot !== "theme") {
+    if (slot !== "frame" && slot !== "theme" && slot !== "cabinet") {
       return { ok: false, reason: "SLOT_MISMATCH" };
     }
 

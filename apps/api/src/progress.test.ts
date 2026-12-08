@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { dailyCoinsForDate } from "@arcade/shared";
 
 import { openDatabase } from "./db.ts";
 import { ProgressService } from "./progress.ts";
-import { LeaderboardService } from "./service.ts";
+import { LeaderboardService, utcDateString } from "./service.ts";
 
 function setup() {
   const db = openDatabase(":memory:");
@@ -38,17 +39,19 @@ describe("ProgressService", () => {
   it("claims the daily bonus only once per UTC day", () => {
     const { progress } = setup();
     const now = Date.UTC(2026, 0, 15, 12, 0, 0);
+    const amount = dailyCoinsForDate(utcDateString(now));
 
     expect(progress.claimDaily("u1", now)).toEqual({
       ok: true,
-      amount: 10,
-      balance: 10,
+      amount,
+      balance: amount,
     });
     expect(progress.claimDaily("u1", now + 1000)).toEqual({
       ok: false,
       reason: "ALREADY_CLAIMED",
     });
     expect(progress.getProfile("u1", now).dailyClaimed).toBe(true);
+    expect(progress.getProfile("u1", now).dailyCoins).toBe(amount);
     expect(
       progress.claimDaily("u1", now + 24 * 60 * 60 * 1000).ok,
     ).toBe(true);

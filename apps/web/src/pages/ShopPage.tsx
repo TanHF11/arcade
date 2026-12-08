@@ -20,6 +20,7 @@ type LoadState = "loading" | "ready" | "error";
 const TYPE_LABEL: Record<ShopItem["type"], string> = {
   frame: "头像框",
   theme: "主题",
+  cabinet: "机台皮肤",
 };
 
 function reasonLabel(reason: string | undefined): string {
@@ -141,7 +142,7 @@ export function ShopPage({ onBack, onPassport }: ShopPageProps) {
                 className={`item-card ${item.equipped ? "item-card--equipped" : ""}`}
               >
                 <div className="item-card__preview">
-                  {item.type === "frame" ? "◯" : "◆"}
+                  {item.type === "frame" ? "◯" : item.type === "theme" ? "◆" : "▣"}
                 </div>
                 <div className="item-card__title">
                   <strong>{item.name}</strong>

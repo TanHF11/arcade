@@ -1,3 +1,5 @@
+export * from "./calendar.js";
+
 /** 协议版本，破坏性变更时 +1。 */
 export const PROTOCOL_VERSION = 1 as const;
 

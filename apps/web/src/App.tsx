@@ -2,7 +2,9 @@ import { Suspense, lazy, useEffect } from "react";
 
 import { AccountBar } from "./components/AccountBar";
 import { findGame } from "./games";
-import { useCosmetics } from "./lib/cosmetics";
+import { useAuth } from "./lib/authContext";
+import { applyEquippedCosmetics, useCosmetics } from "./lib/cosmetics";
+import { fetchProfile } from "./lib/progress";
 import { AuthPage } from "./pages/AuthPage";
 import { FriendsPage } from "./pages/FriendsPage";
 import { Lobby } from "./pages/Lobby";
@@ -29,7 +31,12 @@ function RoutedContent() {
   const [route, navigate] = useRoute();
 
   if (route.name === "lobby") {
-    return <Lobby onOpen={(slug) => navigate({ name: "detail", slug })} />;
+    return (
+      <Lobby
+        onOpen={(slug) => navigate({ name: "detail", slug })}
+        onPlayDaily={(slug) => navigate({ name: "play", slug, daily: true })}
+      />
+    );
   }
 
   if (route.name === "auth") {
@@ -103,10 +110,27 @@ function RoutedContent() {
 export function App() {
   const [, navigate] = useRoute();
   const cosmetics = useCosmetics();
+  const { user, enabled } = useAuth();
 
   useEffect(() => {
     document.documentElement.dataset.theme = cosmetics.theme ?? "";
-  }, [cosmetics.theme]);
+    document.documentElement.dataset.cabinet = cosmetics.cabinet ?? "";
+  }, [cosmetics.theme, cosmetics.cabinet]);
+
+  useEffect(() => {
+    if (!enabled || user === null) {
+      return;
+    }
+    let cancelled = false;
+    void fetchProfile().then((profile) => {
+      if (!cancelled && profile !== null) {
+        applyEquippedCosmetics(profile.equipped);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, user?.id]);
 
   return (
     <main className="shell">
