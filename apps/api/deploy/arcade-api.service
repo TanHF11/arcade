@@ -1,0 +1,22 @@
+[Unit]
+Description=Arcade API
+After=network.target
+
+[Service]
+Type=simple
+User=arcade
+WorkingDirectory=/opt/arcade/apps/api
+ExecStart=/usr/bin/node dist/main.js
+Restart=always
+RestartSec=3
+
+Environment=NODE_ENV=production
+Environment=PORT=8787
+Environment=DB_PATH=/opt/arcade/data/arcade.db
+Environment=CORS_ORIGINS=https://tanhf11.github.io
+
+# 如需从文件读取环境变量，取消注释并把变量写进该文件
+# EnvironmentFile=/opt/arcade/apps/api/.env
+
+[Install]
+WantedBy=multi-user.target

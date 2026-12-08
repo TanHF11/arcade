@@ -159,6 +159,100 @@ VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
 
 同时把站点 origin 加进 API 的 `CORS_ORIGINS`，否则浏览器会拦截账号/存档请求。
 
+## 腾讯云（Lighthouse 轻量应用服务器）
+
+推荐用 **Ubuntu 24.04 / 2C2G 轻量应用服务器**。国内地域需要域名 ICP 备案；不想备案可选香港/新加坡地域。
+
+仓库已提供：
+
+- `apps/api/deploy/arcade-api.service`：systemd 服务
+- `apps/api/deploy/nginx.conf.example`：Nginx 反向代理
+
+### 1. 购买与网络
+
+1. 轻量应用服务器 → 新建：Ubuntu 24.04，2C2G。
+2. 防火墙放行 `22`、`80`、`443`；**不要**放行 `8787`。
+3. 域名 A 记录指向服务器公网 IP；国内地域先完成 ICP 备案。
+
+### 2. 初始化服务器
+
+```bash
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y git nginx certbot python3-certbot-nginx
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install -y nodejs
+node -v   # 应为 v24.x
+
+sudo useradd -m -s /bin/bash arcade
+sudo mkdir -p /opt
+sudo chown arcade:arcade /opt
+```
+
+### 3. 拉取并构建
+
+```bash
+sudo -u arcade git clone https://github.com/TanHF11/arcade.git /opt/arcade
+cd /opt/arcade
+sudo -u arcade mkdir -p /opt/arcade/data
+sudo -u arcade npm ci
+sudo -u arcade npm run build -w @arcade/api
+```
+
+### 4. 启动服务
+
+```bash
+sudo cp /opt/arcade/apps/api/deploy/arcade-api.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now arcade-api
+sudo systemctl status arcade-api
+curl http://127.0.0.1:8787/health   # {"ok":true}
+```
+
+### 5. Nginx + HTTPS
+
+```bash
+sudo cp /opt/arcade/apps/api/deploy/nginx.conf.example /etc/nginx/sites-available/arcade-api
+sudo sed -i 's/api.example.com/你的域名/g' /etc/nginx/sites-available/arcade-api
+sudo ln -s /etc/nginx/sites-available/arcade-api /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d 你的域名
+```
+
+### 6. 前端接入
+
+GitHub 仓库 → Settings → Secrets and variables → Actions → Variables：
+
+- 新增 `VITE_API_BASE = https://你的域名`
+
+之后 push 或手动运行 `deploy` 工作流，前端会自动用该地址构建。
+
+### 7. 验证
+
+```bash
+curl https://你的域名/health
+curl -X POST https://你的域名/auth/guest | head
+```
+
+线上主站打开后，顶部应显示「游客」，而不是「本地模式」。
+
+### 8. 更新与备份
+
+```bash
+cd /opt/arcade
+sudo -u arcade git pull
+sudo -u arcade npm ci
+sudo -u arcade npm run build -w @arcade/api
+sudo systemctl restart arcade-api
+```
+
+备份 SQLite：
+
+```bash
+sudo cp /opt/arcade/data/arcade.db /opt/arcade/data/arcade-$(date +%F).db
+```
+
+> 国内地域 + 域名必须完成 ICP 备案，否则 80/443 访问会被拦截；只想快速上线可先用香港地域。
+
 ## 其他静态托管
 
 产物是纯静态站点，可直接部署到 Vercel / Netlify / Cloudflare Pages：
