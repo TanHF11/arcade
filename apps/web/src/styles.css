@@ -1703,3 +1703,143 @@ html[data-theme="theme-midnight"] body {
     text-align: center;
   }
 }
+
+/* ── 赛季通行证 ── */
+.season {
+  margin: 20px 0 26px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 0 0, rgba(167, 139, 250, 0.12), transparent 55%),
+    var(--panel);
+}
+
+.season__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.season__head h2 {
+  margin: 4px 0;
+}
+
+.season__dates,
+.season__progress {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.season__level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.season__level strong {
+  color: var(--accent);
+  font-size: 26px;
+}
+
+.season__level span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.season__bar {
+  height: 8px;
+  margin: 16px 0 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+}
+
+.season__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5eead4, #a78bfa);
+  transition: width 0.25s ease;
+}
+
+.season__tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.season-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #111827;
+}
+
+.season-tier--ready {
+  border-color: #5eead4;
+  box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.2);
+}
+
+.season-tier--claimed {
+  opacity: 0.62;
+}
+
+.season-tier__level {
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.season-tier strong {
+  font-size: 14px;
+}
+
+.season-tier__reward {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.season-tier__xp {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.season-tier button {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.season-tier button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.season-tier--ready button {
+  border-color: #5eead4;
+  color: #5eead4;
+}
+
+@media (max-width: 640px) {
+  .season__head {
+    flex-direction: column;
+  }
+
+  .season__level {
+    align-items: flex-start;
+  }
+}

@@ -15,6 +15,7 @@ import type { ProgressService } from "./progress.js";
 import type { RateLimiter } from "./rateLimit.js";
 import { isInputMode, type LeaderboardService, utcDateString } from "./service.js";
 import type { SettingsService } from "./settings.js";
+import type { SeasonService } from "./season.js";
 import type { ShopService } from "./shop.js";
 
 export interface ApiServerOptions {
@@ -25,6 +26,7 @@ export interface ApiServerOptions {
   shop: ShopService;
   activities: ActivitiesService;
   settings: SettingsService;
+  season: SeasonService;
   friends: FriendsService;
   adminToken?: string;
   allowedOrigins: readonly string[];
@@ -338,6 +340,49 @@ async function handle(
       }
 
       sendJson(response, 405, { ok: false, error: "method not allowed" });
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/season") {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      sendJson(response, 200, { ok: true, season: options.season.get(user.id) });
+      return;
+    }
+
+    const seasonClaimMatch = /^\/season\/claim\/([^/]+)$/.exec(url.pathname);
+    if (request.method === "POST" && seasonClaimMatch !== null) {
+      const token = getBearer(request);
+      const user = token === null ? null : options.auth.getUserByToken(token);
+      if (user === null) {
+        sendJson(response, 401, { ok: false, reason: "UNAUTHENTICATED" });
+        return;
+      }
+      if (isRateLimited(request, response, options)) {
+        return;
+      }
+
+      const result = options.season.claim(
+        user.id,
+        decodeURIComponent(seasonClaimMatch[1] ?? ""),
+      );
+      if (result.ok) {
+        sendJson(response, 200, result);
+      } else {
+        const status =
+          result.reason === "NOT_FOUND"
+            ? 404
+            : result.reason === "ALREADY_CLAIMED"
+              ? 409
+              : result.reason === "LOCKED"
+                ? 409
+                : 400;
+        sendJson(response, status, result);
+      }
       return;
     }
 

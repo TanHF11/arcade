@@ -167,6 +167,14 @@ export function openDatabase(path: string): DatabaseSyncType {
       created_at INTEGER NOT NULL,
       PRIMARY KEY (user_id, friend_id)
     );
+
+    CREATE TABLE IF NOT EXISTS season_claims (
+      user_id TEXT NOT NULL,
+      season_id TEXT NOT NULL,
+      tier_id TEXT NOT NULL,
+      claimed_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, season_id, tier_id)
+    );
   `);
 
   ensureColumn(db, "activities", "rule", "rule TEXT");

@@ -10,6 +10,7 @@ import { FriendsService } from "./friends.js";
 import { ProgressService } from "./progress.js";
 import { RateLimiter } from "./rateLimit.js";
 import { createApiServer } from "./server.js";
+import { SeasonService } from "./season.js";
 import { LeaderboardService } from "./service.js";
 import { SettingsService } from "./settings.js";
 import { ShopService } from "./shop.js";
@@ -38,6 +39,7 @@ const progress = new ProgressService(db);
 const shop = new ShopService(db, progress);
 const activities = new ActivitiesService(db, progress);
 const settings = new SettingsService(db);
+const season = new SeasonService(db, progress);
 const friends = new FriendsService(db);
 const server = createApiServer({
   service,
@@ -47,6 +49,7 @@ const server = createApiServer({
   shop,
   activities,
   settings,
+  season,
   friends,
   adminToken: process.env.ADMIN_TOKEN,
   allowedOrigins,

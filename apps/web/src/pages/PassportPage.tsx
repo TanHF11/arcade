@@ -11,6 +11,11 @@ import {
   type ProfileData,
   type WalletTransaction,
 } from "../lib/progress";
+import {
+  claimSeasonTier,
+  fetchSeason,
+  type SeasonData,
+} from "../lib/season";
 
 export interface PassportPageProps {
   onBack: () => void;
@@ -29,6 +34,7 @@ export function PassportPage({ onBack, onShop }: PassportPageProps) {
   const { user, loading, enabled } = useAuth();
   const cosmetics = useCosmetics();
   const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [season, setSeason] = useState<SeasonData | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [state, setState] = useState<LoadState>("loading");
   const [message, setMessage] = useState<string | null>(null);
@@ -41,9 +47,10 @@ export function PassportPage({ onBack, onShop }: PassportPageProps) {
     }
 
     setState("loading");
-    const [nextProfile, nextTransactions] = await Promise.all([
+    const [nextProfile, nextTransactions, nextSeason] = await Promise.all([
       fetchProfile(),
       fetchTransactions(20),
+      fetchSeason(),
     ]);
 
     if (nextProfile === null) {
@@ -53,6 +60,7 @@ export function PassportPage({ onBack, onShop }: PassportPageProps) {
 
     setProfile(nextProfile);
     setTransactions(nextTransactions ?? []);
+    setSeason(nextSeason);
     setState("ready");
   }, [enabled]);
 
@@ -92,6 +100,33 @@ export function PassportPage({ onBack, onShop }: PassportPageProps) {
       setMessage("活动暂时不可领取");
     }
   };
+
+  const claimSeasonReward = async (tierId: string): Promise<void> => {
+    const result = await claimSeasonTier(tierId);
+    if (result === null) {
+      setMessage("领取失败，请确认 API 已连接");
+    } else if (result.ok) {
+      setMessage(
+        result.reward.type === "coins"
+          ? `+${result.reward.amount} 街机币`
+          : "外观奖励已发放，可去商店装备",
+      );
+      await load();
+    } else if (result.reason === "ALREADY_CLAIMED") {
+      setMessage("这个奖励已经领过了");
+    } else if (result.reason === "LOCKED") {
+      setMessage("经验还不够，继续游戏提升赛季等级");
+    } else {
+      setMessage("赛季奖励暂时不可领取");
+    }
+  };
+
+  const seasonProgress =
+    season === null
+      ? 0
+      : season.nextXp === null
+        ? 100
+        : Math.min(100, Math.round((season.xp / Math.max(1, season.nextXp)) * 100));
 
   return (
     <section className="passport">
@@ -156,6 +191,74 @@ export function PassportPage({ onBack, onShop }: PassportPageProps) {
           </div>
 
           {message !== null && <p className="passport__message">{message}</p>}
+
+          {season !== null && (
+            <section className="season">
+              <div className="season__head">
+                <div>
+                  <p className="kicker">Season Pass</p>
+                  <h2>{season.name}</h2>
+                  <p className="season__dates">
+                    {season.active
+                      ? `${new Date(season.startsAt).toLocaleDateString()} – ${new Date(season.endsAt).toLocaleDateString()}`
+                      : "当前赛季未开放"}
+                  </p>
+                </div>
+                <div className="season__level">
+                  <strong>Lv.{season.level}</strong>
+                  <span>{season.xp} XP</span>
+                </div>
+              </div>
+
+              <div className="season__bar" aria-hidden="true">
+                <span style={{ width: `${seasonProgress}%` }} />
+              </div>
+              <p className="season__progress">
+                对局 {season.runs} · 每日挑战 {season.dailyRuns} · 不同游戏{" "}
+                {season.distinctGames}
+                {season.nextXp !== null
+                  ? ` · 距离下一档 ${Math.max(0, season.nextXp - season.xp)} XP`
+                  : " · 已到最高档"}
+              </p>
+
+              <div className="season__tiers">
+                {season.tiers.map((tier) => (
+                  <article
+                    key={tier.id}
+                    className={`season-tier ${
+                      tier.claimed
+                        ? "season-tier--claimed"
+                        : tier.claimable
+                          ? "season-tier--ready"
+                          : ""
+                    }`}
+                  >
+                    <span className="season-tier__level">Lv.{tier.level}</span>
+                    <strong>{tier.name}</strong>
+                    <span className="season-tier__reward">
+                      {tier.rewardLabel}
+                    </span>
+                    <span className="season-tier__xp">
+                      {tier.unlocked ? "已解锁" : `${tier.xp} XP`}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!tier.claimable}
+                      onClick={() => void claimSeasonReward(tier.id)}
+                    >
+                      {tier.claimed
+                        ? "已领取"
+                        : tier.claimable
+                          ? "领取"
+                          : tier.unlocked
+                            ? "待开放"
+                            : "未解锁"}
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section
             className="arcade-corner"
