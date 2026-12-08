@@ -280,13 +280,33 @@ export function GameFrame({
             payload.data,
           );
 
-          const cloud = await putCloudSave(gameId, {
+          let cloud = await putCloudSave(gameId, {
             slot: payload.slot,
             schemaVersion: payload.schemaVersion,
             data: payload.data,
             expectedUpdatedAt: cloudSaveUpdatedAt.current,
             deviceId: getDeviceId(),
           });
+
+          // 冲突：以最新写入为准，服务端会保留上一版备份。
+          if (
+            cloud !== null &&
+            !cloud.ok &&
+            cloud.reason === "CONFLICT" &&
+            cloud.current !== null
+          ) {
+            analytics.track("save_conflict", {
+              gameId,
+              slot: payload.slot,
+            });
+            cloud = await putCloudSave(gameId, {
+              slot: payload.slot,
+              schemaVersion: payload.schemaVersion,
+              data: payload.data,
+              expectedUpdatedAt: cloud.current.updatedAt,
+              deviceId: getDeviceId(),
+            });
+          }
 
           if (cloud !== null) {
             analytics.track("game_save", {
