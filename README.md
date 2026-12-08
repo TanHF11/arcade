@@ -122,6 +122,15 @@ npm run dev:dino   # DINO RUN http://localhost:5188
 - **埋点**：开发环境在控制台输出 `[analytics]` 事件（`library_view` / `game_click` / `game_open` / `game_start` / `game_over` / `game_save` / `game_replay` 等）。
 - 注意：直接停掉 `dev:game` **不会**让已加载的游戏卡死，页面里的心跳仍会继续发；要验证看门狗请用「暂停心跳」。
 
+## 已知限制
+
+- 幽灵回放覆盖 11/15 款游戏；NEON DODGE / PADDLE DUEL / SNAKE / SKY HOP 仍使用旧版入口。
+- 派对模式是 2–4 人同屏轮流挑战，不是实时联机。
+- 手机手柄通过 HTTP 轮询转发，会话存在 API 内存中，适合演示与小规模使用。
+- 创作者分成、可视化关卡编辑器、插件化活动市场、AI 模型导玩、真正同时多人未实现。
+- API 为单实例 SQLite；横向扩展前需要迁移数据库与运行券/会话存储。
+- 同机站点使用 Let's Encrypt IP 证书（约 6 天），依赖 Caddy 自动续期和 80/443 可达。
+
 ## 目录
 
 ```

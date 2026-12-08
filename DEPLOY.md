@@ -212,6 +212,9 @@ VITE_API_BASE=https://arcade-api.fly.dev npm run build:site
 - 服务：`arcade-api`（Node 24，仅监听 `127.0.0.1:8787`）、`caddy`（Let's Encrypt IP 证书自动续期）
 - 前端：GitHub Pages 与同机站点都使用 `https://43.138.129.217/api`
 - 数据库：`/opt/arcade/data/arcade.db`
+- 备份：`/opt/arcade/data/backups/`，每日 03:15 UTC 自动备份并保留 14 天
+- SSH：仅允许密钥登录；密码登录已关闭
+- 手机手柄会话：API 内存，15 分钟过期
 
 > IP 证书为 Let's Encrypt `shortlived`，约 6 天有效；Caddy 会自动续期。若之后绑定域名，把 `VITE_API_BASE` 改成域名并重新部署前端即可。
 
